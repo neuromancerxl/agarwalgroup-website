@@ -55,7 +55,7 @@ function agarwal_setup_screen() {
   check_admin_referer( 'agarwal_setup' );
   $result = agarwal_create_starter_content( ! empty( $_POST['publish_starters'] ), ! empty( $_POST['make_home'] ) );
  }
- echo '<div class="wrap"><h1>Agarwal setup</h1><p>Existing site? Use <a href="' . esc_url( admin_url( 'themes.php?page=agarwal-content-update' ) ) . '">Agarwal content update</a> to preview and convert saved page selections. Deploying the theme does not rewrite your pages.</p>';
+ echo '<div class="wrap"><h1>Agarwal setup</h1><p>Edit existing pages through Pages → All Pages → Edit. Use this screen only to create missing pages on a new installation.</p>';
  if ( is_wp_error( $result ) ) { echo '<div class="notice notice-error"><p>' . esc_html( $result->get_error_message() ) . '</p></div>'; }
  elseif ( is_array( $result ) ) { echo '<div class="notice notice-success"><p>Missing pages created. Existing pages and all Pods records were preserved.</p></div>'; }
  echo '<h2>New installation only</h2><p>Create missing page layouts with empty Pods selectors. No publication, people, news, or media records are seeded.</p><form method="post">';

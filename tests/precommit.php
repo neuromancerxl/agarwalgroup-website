@@ -82,6 +82,9 @@ foreach ( array( 'subscriber' => false, 'author' => false, 'editor' => true ) as
 	$users[] = $id; wp_set_current_user( $id );
 	$response = rest_do_request( new WP_REST_Request( 'GET', '/agarwal/v1/choices' ) );
 	audit_check( $allowed ? 200 === $response->get_status() : $response->get_status() >= 400, 'Editor choices enforce the ' . $role . ' role.' );
+	$request = new WP_REST_Request( 'POST', '/agarwal/v1/editor-layout' ); $request->set_param( 'postId', $source ); $request->set_param( 'content', get_post( $source )->post_content );
+	$response = rest_do_request( $request );
+	audit_check( $allowed ? 200 === $response->get_status() : $response->get_status() >= 400, 'Edit Page preparation enforces the ' . $role . ' role.' );
 	if ( ! $allowed ) { audit_check( is_wp_error( agarwal_apply_reviewed_preview( $source ) ), 'Page conversion refuses the ' . $role . ' role.' ); }
 }
 wp_set_current_user( 1 );

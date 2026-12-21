@@ -1,5 +1,28 @@
 # Release notes
 
+## 2.1.0 — Edit content directly in Edit Page
+
+Replaces the separate content-update screen with controls in the normal WordPress page editor. This release corrects the editing workflow; it does not import records, recreate Pods fields, or change uploaded files.
+
+- **Edit Page is the working screen.** Recognized existing slides, Research figures, PhD cards, paper selections, and News placements become editable blocks when the page opens. Preparation is read-only on the server and becomes an ordinary unsaved editor change. Use normal Undo/Redo, Preview, Save/Update, and page Revisions. Concurrent typing is retained rather than overwritten by a late preparation response. Unknown custom blocks and shared Gallery captions are preserved.
+- **No fixed selection limits.** Add, replace, remove, and reorder selected papers, News stories, slides, and Alumni. Removed the old 7-paper, 3-research-paper, 2-news, and hidden 100-ID limits. The complete catalogs retain pagination; manual page selections are not truncated to a catalog page size.
+- **Slides and Research figures select existing Media Cards.** Captions and background HEX values come from the chosen record. Home slides inherit Home placement; the original three slots retain Quantum/Photonics/Phase heading emphasis. Ambiguous attachment matches require a choice rather than guessing which caption to use. Remove image clears the placement without deleting an upload. All slides remain visible in the editor with captions in normal flow.
+- **PhD cards use one Person selection.** Unambiguous existing names connect once inside the page editor. Choose/Replace/Remove photo uses the standard WordPress Media Library. Photos remain page-owned, square, and removable independently of the Person record. Bios start collapsed and can be opened both in the editor preview and on the website. The PI remains native page content.
+- **No separate content-update menu.** Historical recovery helpers and previous snapshots remain available in the code for compatibility, but the retired screen is not registered. Refresh records reloads published choices after editing a Pod in another tab without discarding page edits.
+- **Preservation and access.** Preparation requires permission to edit the specific Page; the actual save uses WordPress's normal permissions and revision system. Preview rendering uses POST requests, avoiding long URLs when carrying old markup. No deployment-time page writes, schema imports, sample-image imports, or automatic media deletions were added. The 2.0.2 author rule is unchanged.
+
+After deploying, open **Pages → All Pages → Home → Edit**, choose the Home Media Cards, preview, and save normally. Repeat for People and Research. The public saved layout remains unchanged until its page is saved; a theme deployment alone does not rewrite it. Only published, unprotected Pods records appear in selectors.
+
+Verified on disposable WordPress 7.2 / PHP 8.3.38 / Pods 3.3.9.5 / MariaDB 11.4.14:
+
+- 110 integration checks; 31 page-editor server checks; 24 real HTTP checks; 13 preservation checks; 26 boundary/role checks; 6 missing-plugin checks.
+- 37 complete page-editor workflow checks, including real picker input and the Media Library, normal Undo/Redo, adding beyond former limits, reordering/removal, Save/reload, public rendering, and an unchanged snapshot of all Pods/attachment records after those saves.
+- 114 browser/editor regressions and 332 frontend checks across saved/native and Pods layouts, logged-in/logged-out views, desktop/narrow/phone widths, actual pointer hover, scroll tracking, and a single expandable mobile menu. No uncaught browser exceptions.
+- 51 exact-output author checks across PHP and browser paths. PHP/JavaScript/JSON syntax checks passed. Test installations, synthetic images, cookies, logs, and screenshots remain outside Git.
+- Inspected fully loaded Home/People editor screenshots at 1440, 900, and 640 px and their saved public layouts. Captions stay beneath images; photo controls have spacing; PhD bios collapse independently. The Home red underline was checked visually and by computed style after its transition settled.
+
+Penn deployment and checks against its actual saved pages are separate steps. These results do not claim that the production site has been updated or that host-specific behavior is certified.
+
 ## 2.0.2 — Correct author count, truncation, and punctuation
 
 Supersedes the incorrect P01 formatting shipped in 2.0.1. This is a display-only correction; it does not rewrite Authors or any other Pods data.

@@ -29,7 +29,7 @@ function check(ok, label) { if (!ok) throw new Error(label); checks++; console.l
   const rect=await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getClientRects()[0];return{x:r.left+r.width/2,y:r.top+r.height/2};})()`);
   await call("Input.dispatchMouseEvent",{type:"mouseMoved",...rect});await delay(120);
  }
- await call("Page.enable");await call("Runtime.enable");await call("Network.enable");
+ await call("Page.enable");await call("Page.bringToFront");await call("Runtime.enable");await call("Network.enable");
  await call("Network.setCookies",{cookies});
  if(process.env.AGARWAL_PEOPLE_FORMATTING_ONLY) {
   for(const width of [1280,900,640,390]) {

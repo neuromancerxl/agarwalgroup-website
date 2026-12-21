@@ -69,8 +69,8 @@ function agarwal_migrate_blocks( $blocks, $overrides, &$requests ) {
 			}
 			// Do not silently discard extra references or custom blocks inside a selection.
 			$other = array_filter( $block['innerBlocks'], function ( $child ) { return $child['blockName'] && 'agarwal/paper' !== $child['blockName']; } );
-			if ( $other || count( $ids ) > ( $compact ? 3 : 7 ) ) {
-				$requests[ 'manual-' . hash( 'sha256', serialize_block( $block ) ) ] = array( 'type' => '', 'label' => 'This paper group contains custom blocks or more references than the agreed limit. Review it manually in the page editor.', 'value' => 0 );
+			if ( $other ) {
+				$requests[ 'manual-' . hash( 'sha256', serialize_block( $block ) ) ] = array( 'type' => '', 'label' => 'This paper group contains custom blocks. Review it in the page editor.', 'value' => 0 );
 			} else {
 				$result[] = agarwal_dynamic_block( 'paper-list', array( 'paperIds' => $ids, 'compact' => $compact, 'className' => $compact ? 'research-papers' : 'home-papers' ) ); continue;
 			}
@@ -289,7 +289,3 @@ function agarwal_content_update_screen() {
 	<?php endforeach; ?></div>
 	<?php
 }
-
-add_action( 'admin_menu', function () {
-	add_theme_page( 'Agarwal content update', 'Agarwal content update', 'manage_options', 'agarwal-content-update', 'agarwal_content_update_screen' );
-} );

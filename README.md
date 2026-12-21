@@ -4,40 +4,40 @@ Version 2 connects the approved Penn design to the four existing Pods content ty
 
 Requires WordPress 6.6+, PHP 7.4+, and the existing Pods configuration. Tested configuration: Pods 3.3.9.5. See [release notes](RELEASE_NOTES.md) for the completed changes and verification results.
 
-Version **2.0.1** corrects the frontend issues reported after deployment, including duplicate menu controls, section-navigation borders/stickiness, link feedback, and publication formatting/search. It does not write Pods records or saved pages. The corrected CSS also covers saved layouts that have not yet been converted; collapsible PhD bios still belong to the Pods-connected PhD card.
+Version **2.1.0** puts content selection and layout editing in the normal **Edit Page** screen. Papers, selected News, slides, and Alumni selections have no fixed count limits. Existing recognized layouts become editable cards in the editor; the public page changes only when you save it. There is no separate content-update menu. Publication author formatting retains the corrected 2.0.2 rule below.
 
 ## Deploy an existing site
 
 1. Back up the **WordPress database, uploads, and installed theme**, and record the currently deployed Git commit. A Git backup alone does not contain Pods records, page blocks, Site Editor customizations, or uploads.
 2. Rehearse this release on a staging copy of the Penn site with its actual Pods records and saved pages. Keep the existing theme folder name and Pods plugin active. Updating the theme does not import schemas, reset records, or overwrite pages.
 3. Deploy the reviewed commit through the existing **Deployer for Git** Theme/main workflow. Do not run the fresh-install setup on an existing site.
-4. In WordPress's left sidebar, open **Appearance → Agarwal content update**. For each page, check the proposed matches to published Pods records. Ambiguous or absent matches require an explicit choice; selecting **Remove this old placement** removes only that placement, never the record. Custom content that cannot be converted safely requires manual editing.
-5. Click **Prepare draft preview**. The original page remains unchanged. Use **View draft** and **Edit draft selections** to review the result. Old slide/Research image placements start as empty Media Card slots. Old theme-file portraits become empty photo slots. Select the correct existing cards and photos in the draft. No images are imported or uploaded by this action. The Penn Engineering logo stays bundled in the theme.
-6. Check each preview on desktop and phone: slides/captions/backgrounds, chosen papers, two Home news items, People portraits/bios, catalog filters, and News order. Publish content records in their dashboard menus if they should appear in selectors. Do not publish the preview page itself.
-7. When the draft is correct, return to **Appearance → Agarwal content update**, check the review/backup box for that page, and click **Apply reviewed draft to original page**. It retains the original URL, title, and publication status. Newer edits to the original invalidate the draft rather than being overwritten.
-8. Clear the site's applicable page/CDN/browser caches. Check the actual public Penn pages and their editors while logged out and logged in. Site Editor templates/global styles can override theme files; reconcile those saved customizations on staging rather than resetting them indiscriminately. Remove the temporary draft previews through Pages when finished.
+4. Open **Pages → All Pages → Home → Edit**. Recognized old Gallery, PhD, paper, and News placements are prepared as editable blocks within this screen. This preparation is read-only on the server and makes an ordinary unsaved editor change; it does not create another page or publish anything.
+5. Click a card or list. Choose published records in its controls or the standard Block settings sidebar. Select the corresponding Home Media Cards for slides and Research Media Cards for figures. Home slideshow slots provide Home placement automatically; the three original slots retain Quantum/Photonics/Phase emphasis. Additional slides can choose any heading emphasis. Cards sharing an attachment are not guessed when the match is ambiguous.
+6. Add/remove/reorder items normally. Use **Remove image** or **Remove photo** to clear a placement without deleting Media Library files. Use the block menu's normal Delete/Remove action to remove a whole card, list, or section. PhD cards have a single Person selector plus standard Media Library photo controls; bios can be opened in the editor preview.
+7. Preview desktop/phone appearance, then use the normal **Save/Update** button. Repeat for People and Research as needed. Only the edited page is saved; Pods definitions, records, and uploads are not rewritten. Ordinary text and custom content stay editable. Unknown custom layouts are kept rather than discarded.
+8. Clear applicable page/CDN/browser caches and check logged-in/logged-out pages. Saved Site Editor templates/global styles can override theme files; reconcile those customizations rather than resetting them indiscriminately.
 
 There are no activation-time migrations, scheduled imports, automatic publication lookups, or JSON synchronization. Dates entered while this release is being prepared stay in WordPress and are read on subsequent requests, subject to host page caching.
 
 ### Rollback
 
-While version 2 is active, **Appearance → Agarwal content update → Restore previous page content** restores its original-content snapshot if the applied page has not subsequently changed. WordPress revisions remain available for reconciling later edits. Restore converted pages before downgrading the theme: the older theme does not register the new blocks. Then deploy the previously recorded commit. Keep uploads and Pods records; no downgrade should delete them. Restore the database backup if broader changes need reversing.
+Before saving, use the editor's normal Undo to reverse prepared changes. After saving, use **Page → Revisions** to restore the previous page content. Restore compatible page content before downgrading to a theme that lacks these blocks, then deploy the earlier recorded commit. Keep uploads and Pods records. Retain the database/uploads backup for broader recovery; the previous version's original-content snapshots are also left intact.
 
 ## Edit content and choose placements
 
-Add/edit records through **Publications**, **People**, **News**, or **Media Cards** in the dashboard. Only published, non-password-protected records appear publicly or in the theme selectors. Save/reload the page editor after adding records to refresh choices.
+Add/edit shared records through **Publications**, **People**, **News**, or **Media Cards**. Arrange and select them inside **Edit Page**. Only published, non-password-protected records appear publicly or in selectors. Use **Refresh records** after publishing an entry in another tab; a full editor reload is not required.
 
 In **Pages → All Pages → choose page → Edit**, select the relevant block and use its settings sidebar:
 
 | Block | Use |
 | --- | --- |
-| Selected publications | Home: manually choose/order up to 7 papers. Enable Research selection for up to 3 papers per section. |
+| Selected publications | Choose/order any number of papers. Compact research style changes presentation without dropping selections. |
 | Publication catalog | All published papers, 10 per page, with search/year/topic filters and a working server-rendered fallback. |
 | Research slideshow | Add/reorder its Media Card blocks using the normal block controls. The editor shows all slides; the website rotates every 4 seconds. |
 | Media Card | Choose the record and Home/Research placement. Framing / Home heading emphasis associates the slide with Quantum, Photonics, or Phase change without adding a Pods field. |
-| PhD card | Choose the People record. Select/replace its ordinary Image block using Media Library. A blank image uses a placeholder. Duplicate the card to add another PhD. |
-| Alumni list | All published Alumni records, newest graduation year first, showing name, year, and current position. |
-| News records | Home: select/order two stories. News page: all stories by News date descending, 10 per page. |
+| PhD card | Choose a Person once. Choose/replace/remove the photo through Media Library controls. A blank photo uses a placeholder. Duplicate or add the block for another PhD; remove it normally. |
+| Alumni list | Show all published Alumni by graduation year, or choose and order individual records. |
+| Selected news / News archive | Select/order any number of stories, or show the date-sorted paginated archive. Manual selections are not truncated to the archive's page size. |
 
 PI prose, Research descriptions, and other ordinary page text stay editable as native WordPress blocks. For the PI photo, select the empty Image block inside its photo slot and choose an existing Media Library image. PI has no People record. PhD photos stay square, scientific figures use a contained 4:3 frame, and PI framing stays as before. PhD bios start closed, open independently, and retain their complete text; an empty bio has no toggle.
 
@@ -74,7 +74,8 @@ The Penn Engineering logo is the only bundled image. The five content images wer
 | --- | --- |
 | `inc/content.php` | Pods-owned record readers, media/people/news rendering, protected editor choices |
 | `inc/publications.php`, `publications.js` | Shared WordPress catalog, citations, server/browser filtering |
-| `inc/migration.php`, `inc/legacy.php` | Explicit draft conversion, exact legacy identifier matching, guarded apply/restore |
+| `inc/editor.php`, `blocks/page-editor.js` | Read-only preparation within Edit Page; normal WordPress save/undo/revisions |
+| `inc/migration.php`, `inc/legacy.php` | Legacy reference matching and retained historical recovery helpers; no separate editor menu |
 | `inc/setup.php` | Fresh-install empty layouts and the bundled logo block |
 | `blocks/`, `patterns/`, `templates/`, `parts/` | Editor controls, layouts, and shared parts |
 | `style.css`, `theme.json`, `editor.css`, `script.js` | Penn presentation, editor layout, navigation, slideshow |
@@ -84,8 +85,8 @@ The Penn Engineering logo is the only bundled image. The five content images wer
 
 ## Verification
 
-The final audit passed on disposable WordPress 7.2 / PHP 8.3.38 with Pods 3.3.9.5 and native MariaDB 11.4.14: **167 server/HTTP assertions and 135 browser/editor assertions**. SQLite regression checks also passed. Coverage includes actual Pods save/read behavior, privacy and role boundaries, filtering, date sorting, formulas, placement limits, missing-plugin behavior, image placeholders, real HTTP preview/apply/restore forms, preservation of all Pods/attachment records, and desktop/phone editor behavior. Two robustness fixes found by these checks are recorded in [RELEASE_NOTES.md](RELEASE_NOTES.md). Local tests do not certify the Penn host's database, plugins, caches, saved overrides, TLS, or mailbox delivery.
+The release checks use disposable WordPress 7.2 / PHP 8.3.38 with Pods 3.3.9.5 and native MariaDB 11.4.14. Coverage includes actual Pods save/read behavior, privacy and role boundaries, filtering, date sorting, formulas, unrestricted manual selections, missing-plugin behavior, image placeholders, and preservation of Pods/attachment records. Browser checks exercise the actual page editor, Media Library, Undo/Redo, selection/reordering/removal, Save/reload, collapsible bios, captions, background fill, and Home heading emphasis. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for the verified release results. Local tests do not certify the Penn host's database, plugins, caches, saved overrides, TLS, or mailbox delivery.
 
 The regression scripts require an explicit `define( 'AGARWAL_DISPOSABLE_TEST_SITE', true );` marker in the disposable site's `wp-config.php`. They accept only localhost SQLite or a native database named `agarwal_audit_*` on `127.0.0.1:3307`. `tests/integration.php` requires `AGARWAL_TEST_WP` (that disposable WordPress directory with the exported Pods imported) and `AGARWAL_TEST_FIXTURES` (temporary legacy inputs). It deletes/recreates fixture records in that guarded database and generates synthetic test images in its uploads. Generate legacy inputs from baseline commit `563cb813bc9ffdccabfe294589461c3f6bad344f`: `pubbase.json` as `legacy-publications.json`, and `patterns/{home,research,people,news,contact}.php` as `old-{name}.php`. Do not point these scripts at a working content database.
 
-`tests/migration-safety.php`, `tests/precommit.php`, and `tests/without-pods.php` cover preservation, boundaries/roles, and one-request plugin unavailability. The last simulation filters only its local request's plugin list; it does not deactivate Pods in the database. `tests/browser.cjs` uses Node 22+, local fixture URLs, and a headless browser CDP session on port 9225. `AGARWAL_PLACEHOLDERS_ONLY=1` selects the empty-layout run. `tests/http.cjs` additionally requires `AGARWAL_TEST_PHP` and uses its guarded CLI-only `http-state.php` reader to verify real HTTP form operations and record snapshots. `AGARWAL_BROWSER_FIXTURES` points to the outside-Git directory containing local URLs, temporary authentication cookies, and pattern inputs. Test installations, credentials, generated images, logs, screenshots, and release archives stay outside this repository.
+`tests/migration-safety.php`, `tests/precommit.php`, and `tests/without-pods.php` cover preservation, boundaries/roles, and one-request plugin unavailability. The last simulation filters only its local request's plugin list; it does not deactivate Pods in the database. `tests/browser.cjs` and `tests/patch-browser.cjs` use Node 22+, local fixture URLs, and an isolated headless browser CDP session on port 9225. `AGARWAL_PLACEHOLDERS_ONLY=1` selects the empty-layout run. For the page-editor rehearsal, generate saved legacy layouts with `tests/patch-fixtures.php`, then run `tests/editor-workflow.php` and `tests/editor-workflow.cjs`. The latter requires `AGARWAL_TEST_PHP` and checks that every Pods/attachment record remains unchanged after actual page saves and photo controls. `tests/http.cjs` uses the same PHP path and its guarded CLI-only `http-state.php` reader to check public HTTP output, REST nonce/permission rejection, and read-only editor preparation. `tests/author-contract.cjs` compares exact PHP/browser author output. `AGARWAL_BROWSER_FIXTURES` points to the outside-Git directory containing local URLs, temporary authentication cookies, and pattern inputs. Test installations, credentials, generated images, logs, screenshots, and release archives stay outside this repository.

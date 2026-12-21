@@ -25,7 +25,7 @@ function check(value, message) { if (!value) throw new Error(message); checks++;
   async function evaluate(expression) { const result = await call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }); if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails)); return result.result.value; }
   async function waitFor(expression, label, timeout = 25000) { const until = Date.now() + timeout; while (Date.now() < until) { if (await evaluate(expression)) return; await delay(180); } throw new Error("Timed out: " + label); }
   async function go(url, editor = false) { await call("Page.navigate", { url }); await delay(200); await waitFor(editor ? 'document.readyState !== "loading"' : 'document.readyState === "complete"', url, editor ? 45000 : 25000); }
-  await call("Page.enable"); await call("Runtime.enable"); await call("Network.enable");
+  await call("Page.enable"); await call("Page.bringToFront"); await call("Runtime.enable"); await call("Network.enable");
   await call("Network.setCookies", { cookies });
   if (process.env.AGARWAL_PLACEHOLDERS_ONLY) {
     const slots = JSON.parse(fs.readFileSync(path.join(root, "placeholder-pages.json")));

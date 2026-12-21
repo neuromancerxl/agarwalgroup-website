@@ -10,6 +10,7 @@ require_once __DIR__ . '/inc/publications.php';
 require_once __DIR__ . '/inc/setup.php';
 require_once __DIR__ . '/inc/legacy.php';
 require_once __DIR__ . '/inc/migration.php';
+require_once __DIR__ . '/inc/editor.php';
 
 function agarwal_theme_setup() {
 	add_theme_support( 'wp-block-styles' );

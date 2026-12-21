@@ -10,5 +10,9 @@
   "name": "agarwal/alumni",
   "title": "Alumni list",
   "icon": "groups",
-  "attributes": {}
+  "attributes": {
+    "legacyContent": { "type": "string", "default": "" },
+    "mode": { "type": "string", "default": "all" },
+    "personIds": { "type": "array", "default": [], "items": { "type": "integer" } }
+  }
 }

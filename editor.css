@@ -40,9 +40,16 @@ body { font-family: "Manrope", Arial, sans-serif; }
 .agarwal-editor-slides .slide img { height: auto; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
 .agarwal-record-control { padding: 12px 0; border-bottom: 1px solid #d7deea; }
 .agarwal-record-control button { margin: 0 6px 8px 0; }
+.agarwal-block-controls { margin: 12px 0 18px; padding: 16px; border: 1px solid #c9d1de; background: white; color: #011f5b; font: 400 13px/1.5 "Manrope", Arial, sans-serif; }
+.agarwal-block-controls > strong { display: block; margin-bottom: 12px; }
+.agarwal-block-controls .components-base-control { margin-bottom: 12px; }
+.agarwal-block-controls .components-combobox-control { width: 100%; }
+.agarwal-block-controls > button { margin: 8px 8px 0 0; }
 .wp-block-agarwal-person > .block-editor-inner-blocks { max-width: 128px; }
-.wp-block-agarwal-person .member-heading .photo-placeholder { display: none; }
-.wp-block-agarwal-person .member-heading { grid-template-columns: 1fr; }
+.wp-block-agarwal-person .member-heading { grid-template-columns: 128px minmax(0, 1fr); }
+@media (max-width: 600px) {
+ .wp-block-agarwal-person .member-heading { grid-template-columns: 96px minmax(0, 1fr); }
+}
 @media (max-width: 600px) {
  .agarwal-editor-slides > .block-editor-inner-blocks > .block-editor-block-list__layout { grid-template-columns: 1fr; }
 }

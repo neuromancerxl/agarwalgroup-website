@@ -10,5 +10,6 @@
   "name": "agarwal/slideshow",
   "title": "Research slideshow",
   "icon": "images-alt2",
-  "attributes": {}
+  "attributes": { "placement": { "type": "string", "default": "home" } },
+  "providesContext": { "agarwal/mediaPlacement": "placement" }
 }

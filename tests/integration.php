@@ -59,9 +59,9 @@ $draft = ag_add( 'publication', array( 'post_title' => 'Draft', 'post_status' =>
 ag_check( ! in_array( (string) $draft, array_column( agarwal_publication_catalog()['papers'], 'id' ), true ), 'Draft records are excluded from public output.' );
 $ids = array_values( $papers );
 $selected = ag_html( agarwal_dynamic_block( 'paper-list', array( 'paperIds' => array_merge( array( $formula ), $ids ), 'compact' => false ) ) );
-ag_check( 7 === substr_count( $selected, 'class="paper-row"' ), 'Home selection enforces the seven-paper maximum.' );
+ag_check( count( $ids ) + 1 === substr_count( $selected, 'class="paper-row"' ), 'Home selection retains every selected paper without a seven-paper maximum.' );
 $selected = ag_html( agarwal_dynamic_block( 'paper-list', array( 'paperIds' => $ids, 'compact' => true ) ) );
-ag_check( 3 === substr_count( $selected, 'class="paper-link"' ), 'Research selection enforces the three-paper maximum.' );
+ag_check( count( $ids ) === substr_count( $selected, 'class="paper-link"' ), 'Compact Research selection retains every selected paper without a three-paper maximum.' );
 $_GET = array( 'ag_search' => 'Test Journal' );
 $html = ag_html( agarwal_dynamic_block( 'publications' ) );
 ag_check( 1 === substr_count( $html, 'class="paper-row"' ) && strpos( $html, '<sub>2</sub>' ) !== false, 'Server-rendered search works with formatted titles without JavaScript.' );
@@ -126,7 +126,7 @@ foreach ( $news as $item ) {
 	wp_insert_post( array( 'post_type' => 'post', 'post_title' => $item[0], 'post_status' => 'publish', 'post_date' => $item[1] . ' 12:00:00', 'post_category' => array( $category_id ) ) );
 }
 $html = ag_html( agarwal_dynamic_block( 'news', array( 'mode' => 'selected', 'newsIds' => array_reverse( $news_ids ) ) ) );
-ag_check( 2 === substr_count( $html, '<article>' ) && strpos( $html, $news[2][0] ) < strpos( $html, $news[1][0] ), 'Home uses two manually chosen stories in manual order.' );
+ag_check( count( $news_ids ) === substr_count( $html, '<article>' ) && strpos( $html, $news[2][0] ) < strpos( $html, $news[1][0] ), 'Selected news retains every chosen story in manual order without a two-story cap.' );
 $html = ag_html( agarwal_dynamic_block( 'news', array( 'mode' => 'catalog' ) ) );
 ag_check( strpos( $html, $news[0][0] ) < strpos( $html, $news[2][0] ) && strpos( $html, '<sub>2</sub>' ) !== false, 'News catalog sorts by News date and preserves formatted content.' );
 ag_check( false === strpos( $html, 'Internal News ID' ) && strpos( $html, '<h2><a ' ) !== false, 'News uses the custom Name as linked headline.' );

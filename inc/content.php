@@ -11,8 +11,9 @@ function agarwal_record_text( $id, $key ) {
 	return is_scalar( $value ) ? trim( (string) $value ) : '';
 }
 
-function agarwal_record_ids( $values, $limit = 100 ) {
-	return array_slice( array_values( array_unique( array_filter( array_map( 'absint', is_array( $values ) ? $values : array() ) ) ) ), 0, $limit );
+function agarwal_record_ids( $values, $limit = null ) {
+	$ids = array_values( array_unique( array_filter( array_map( 'absint', is_array( $values ) ? $values : array() ) ) ) );
+	return null === $limit ? $ids : array_slice( $ids, 0, $limit );
 }
 
 function agarwal_published_record( $id, $type ) {
@@ -90,9 +91,10 @@ function agarwal_render_media_placeholder( $attributes, $message ) {
 		'<div class="image-placeholder"><span>Image placeholder</span></div>' . agarwal_editor_message( $message ) . '</figure>';
 }
 
-function agarwal_render_media_block( $attributes ) {
+function agarwal_render_media_block( $attributes, $content = '', $block = null ) {
+	if ( $block && isset( $block->context['agarwal/mediaPlacement'] ) ) { $attributes['placement'] = $block->context['agarwal/mediaPlacement']; }
 	$id = absint( $attributes['mediaId'] ?? 0 );
-	if ( ! agarwal_published_record( $id, 'media_card' ) ) { return agarwal_render_media_placeholder( $attributes, 'Choose a published Media Card in the block settings.' ); }
+	if ( ! agarwal_published_record( $id, 'media_card' ) ) { return agarwal_render_legacy_media( $attributes ); }
 	$attachment = agarwal_media_attachment( $id );
 	if ( ! $attachment ) { return agarwal_render_media_placeholder( $attributes, 'This Media Card needs an image from the Media Library.' ); }
 	$segments = array();
@@ -123,20 +125,28 @@ function agarwal_render_slideshow_block( $attributes, $content ) {
 function agarwal_render_person_block( $attributes, $content ) {
 	$id = absint( $attributes['personId'] ?? 0 );
 	$post = agarwal_published_record( $id, 'person' );
-	if ( ! $post || 'phd' !== agarwal_record_text( $id, 'ag_person_type' ) ) { return agarwal_editor_message( 'Choose a published PhD record in the block settings.' ); }
+	if ( ! $post || 'phd' !== agarwal_record_text( $id, 'ag_person_type' ) ) { return agarwal_render_legacy_person( $attributes ); }
 	$year = agarwal_record_text( $id, 'ag_joining_year' );
 	$year = preg_match( '/^\d{4}$/D', $year ) ? $year : '';
 	$bio = agarwal_record_text( $id, 'ag_biography' );
 	$photo = false !== strpos( $content, '<img' ) ? $content : '<div class="member-photo photo-placeholder" aria-hidden="true">Photo</div>';
+	if ( ! empty( $attributes['photoSelected'] ) ) {
+		$photo_id = absint( $attributes['photoId'] ?? 0 );
+		$photo = $photo_id && wp_attachment_is_image( $photo_id ) ? wp_get_attachment_image( $photo_id, 'full', false, array( 'class' => 'member-photo' ) ) : '<div class="member-photo photo-placeholder" aria-hidden="true">Photo</div>';
+	}
 	return '<article ' . get_block_wrapper_attributes( array( 'class' => 'member-card' ) ) . '><div class="member-heading">' . $photo . '<div><h3>' . esc_html( $post->post_title ) . '</h3>' .
 		( $year ? '<p class="member-years">' . esc_html( $year ) . '–present</p>' : '' ) . '</div></div>' .
 		( '' !== $bio ? '<details class="member-bio-details"><summary><span class="bio-closed">Read bio</span><span class="bio-open">Hide bio</span><span class="screen-reader-text">: ' . esc_html( $post->post_title ) . '</span></summary><div class="member-bio">' . wpautop( esc_html( $bio ) ) . '</div></details>' : '' ) . '</article>';
 }
 
-function agarwal_render_alumni_block() {
+function agarwal_render_alumni_block( $attributes = array() ) {
 	$people = array_filter( agarwal_records( 'person' ), function ( $post ) { return 'alumni' === agarwal_record_text( $post->ID, 'ag_person_type' ); } );
 	usort( $people, function ( $a, $b ) { return ( (int) agarwal_record_text( $b->ID, 'ag_graduation_year' ) <=> (int) agarwal_record_text( $a->ID, 'ag_graduation_year' ) ) ?: strcasecmp( $a->post_title, $b->post_title ); } );
-	if ( ! $people ) { return agarwal_editor_message( 'Published Alumni records appear here automatically.' ); }
+	if ( 'selected' === ( $attributes['mode'] ?? '' ) ) {
+		$by_id = array_column( $people, null, 'ID' ); $people = array();
+		foreach ( agarwal_record_ids( $attributes['personIds'] ?? array() ) as $id ) { if ( isset( $by_id[ $id ] ) ) { $people[] = $by_id[ $id ]; } }
+	}
+	if ( ! $people ) { return ! empty( $attributes['legacyContent'] ) ? wp_kses_post( $attributes['legacyContent'] ) : agarwal_editor_message( 'Choose Alumni records in this block, or show all published alumni.' ); }
 	$html = '<div ' . get_block_wrapper_attributes( array( 'class' => 'alumni-table-wrap', 'tabindex' => '0', 'role' => 'region', 'aria-label' => 'Alumni' ) ) . '><table class="alumni-table"><thead><tr><th scope="col">Name</th><th scope="col">Graduation year</th><th scope="col">Current position</th></tr></thead><tbody>';
 	foreach ( $people as $post ) {
 		$html .= '<tr><th scope="row">' . esc_html( $post->post_title ) . '</th><td>' . esc_html( agarwal_record_text( $post->ID, 'ag_graduation_year' ) ) . '</td><td>' . esc_html( agarwal_record_text( $post->ID, 'ag_current_position' ) ) . '</td></tr>';
@@ -169,8 +179,8 @@ function agarwal_render_news_block( $attributes ) {
 	if ( $home ) {
 		$by_id = array_column( $items, null, 'id' );
 		$items = array();
-		foreach ( agarwal_record_ids( $attributes['newsIds'] ?? array(), 2 ) as $id ) { if ( isset( $by_id[ $id ] ) ) { $items[] = $by_id[ $id ]; } }
-		if ( ! $items ) { return agarwal_editor_message( 'Choose the two Home news stories in the block settings.' ); }
+		foreach ( agarwal_record_ids( $attributes['newsIds'] ?? array() ) as $id ) { if ( isset( $by_id[ $id ] ) ) { $items[] = $by_id[ $id ]; } }
+		if ( ! $items ) { return agarwal_editor_message( 'Choose and arrange news stories in this block.' ); }
 	}
 	$total = max( 1, (int) ceil( count( $items ) / 10 ) );
 	$page = $home ? 1 : max( 1, min( $total, absint( agarwal_publication_query( 'ag_news_page', '1' ) ) ) );
@@ -191,11 +201,10 @@ function agarwal_render_news_block( $attributes ) {
 
 function agarwal_render_paper_list_block( $attributes ) {
 	$compact = ! empty( $attributes['compact'] );
-	$limit = $compact ? 3 : 7;
 	$catalog = agarwal_publication_catalog();
 	$by_id = is_wp_error( $catalog ) ? array() : array_column( $catalog['papers'], null, 'id' );
 	$html = '';
-	foreach ( agarwal_record_ids( $attributes['paperIds'] ?? array(), $limit ) as $id ) {
+	foreach ( agarwal_record_ids( $attributes['paperIds'] ?? array() ) as $id ) {
 		if ( isset( $by_id[ (string) $id ] ) ) { $html .= agarwal_paper_markup( $by_id[ (string) $id ], $compact ); }
 	}
 	return $html ? '<div ' . get_block_wrapper_attributes() . '>' . $html . '</div>' : agarwal_editor_message( 'Choose and arrange published papers in the block settings.' );
@@ -203,9 +212,13 @@ function agarwal_render_paper_list_block( $attributes ) {
 
 /** Editor choices contain only published records and are available only to editors. */
 function agarwal_editor_choices() {
-	$choices = array( 'publication' => array(), 'media_card' => array(), 'person' => array(), 'lab_news' => array() );
+	$choices = array( 'publication' => array(), 'media_card' => array(), 'person' => array(), 'lab_news' => array(), 'alumni' => array() );
 	foreach ( $choices as $type => $unused ) {
+		if ( 'alumni' === $type ) { continue; }
 		foreach ( agarwal_records( $type ) as $post ) {
+			if ( 'person' === $type && 'alumni' === agarwal_record_text( $post->ID, 'ag_person_type' ) ) {
+				$choices['alumni'][] = array( 'value' => (string) $post->ID, 'label' => $post->post_title ); continue;
+			}
 			if ( 'person' === $type && 'phd' !== agarwal_record_text( $post->ID, 'ag_person_type' ) ) { continue; }
 			$key = 'publication' === $type ? 'ag_paper_name' : ( 'lab_news' === $type ? 'ag_news_name' : '' );
 			$name = $key ? agarwal_record_text( $post->ID, $key ) : $post->post_title;

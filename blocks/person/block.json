@@ -11,6 +11,9 @@
   "title": "PhD card",
   "icon": "admin-users",
   "attributes": {
+    "photoId": { "type": "integer", "default": 0 },
+    "photoSelected": { "type": "boolean", "default": false },
+    "legacyContent": { "type": "string", "default": "" },
     "personId": {
       "type": "string",
       "default": ""
