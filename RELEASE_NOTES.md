@@ -1,5 +1,15 @@
 # Release notes
 
+## 2.0.2 — Correct author count, truncation, and punctuation
+
+Supersedes the incorrect P01 formatting shipped in 2.0.1. This is a display-only correction; it does not rewrite Authors or any other Pods data.
+
+- **Three or fewer authors other than Ritesh:** list all other authors, then `, R. Agarwal`.
+- **More than three authors other than Ritesh:** list the first three other authors, then ` et al., R. Agarwal`.
+- Removed the middle dot from author credits. Ritesh's recognized full-name/initial variants still produce one final credit, only when entered. Other authors retain their original order. A legacy incomplete-author flag no longer overrides the explicit count rule.
+- Updated PHP, the browser fallback, documentation, and integration/browser expectations. Added exact-output contract tests for zero through five other authors, Ritesh in different positions, aliases, absent authorship, duplicate group-author entries, and unrelated authors with the same surname. The browser continues to use the server-supplied formatted author text for initial/filter consistency.
+- Verification: 51 exact-output checks passed across PHP, the actual browser fallback function, and its server-supplied-text path. All 110 disposable WordPress/MariaDB integration checks and 13 record-preservation checks passed with the corrected expectations; PHP/JavaScript syntax and diff whitespace checks passed. No Penn records were modified.
+
 ## 2.0.1 — Frontend fixes
 
 P01–P09 and the additional People-formatting corrections below are included in this release. The user accepted the existing-photo behavior described under P10. Git publication and Penn deployment are separate steps; this release record does not certify a production deployment. This patch renders existing saved content correctly without updating Pods definitions, records, uploaded files, or saved page content. The editing-layer review remains separate.

@@ -83,13 +83,13 @@ function agarwal_paper_authors( $paper ) {
 		return $paper['authorNote'] ?? '';
 	}
 	$others = array_values( array_filter( $paper['authors'], function ( $name ) { return ! agarwal_is_group_author( $name ); } ) );
-	$abbreviate = count( $others ) >= 3 || ! empty( $paper['authorsIncomplete'] );
-	$names = implode( ', ', array_map( 'agarwal_author_initials', $abbreviate ? array_slice( $others, 0, 1 ) : $others ) );
+	$abbreviate = count( $others ) > 3;
+	$names = implode( ', ', array_map( 'agarwal_author_initials', array_slice( $others, 0, 3 ) ) );
 	if ( $names && $abbreviate ) {
 		$names .= ' et al.';
 	}
 	if ( count( $others ) !== count( $paper['authors'] ) ) {
-		$names .= ( $names ? ' · ' : '' ) . 'R. Agarwal';
+		$names .= ( $names ? ', ' : '' ) . 'R. Agarwal';
 	}
 	return $names;
 }

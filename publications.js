@@ -45,8 +45,8 @@
     const otherAuthors = paper.authors.filter(function(name) {
       return !["riteshagarwal", "ragarwal", "agarwalritesh", "agarwalr"].includes(name.toLowerCase().replace(/[\s.,]+/gu, ""));
     });
-    const abbreviated = otherAuthors.length >= 3 || paper.authorsIncomplete;
-    let names = (abbreviated ? otherAuthors.slice(0, 1) : otherAuthors).map(abbreviateAuthor).join(", ");
+    const abbreviated = otherAuthors.length > 3;
+    let names = otherAuthors.slice(0, 3).map(abbreviateAuthor).join(", ");
     if (names && abbreviated) {
       names += " et al.";
     }
@@ -54,7 +54,7 @@
     const authorGroups = [];
     if (names) authorGroups.push(names);
     if (otherAuthors.length !== paper.authors.length) authorGroups.push(abbreviateAuthor(groupAuthor));
-    return authorGroups.join(" · ");
+    return authorGroups.join(", ");
   }
 
   function paperUrl(paper) {

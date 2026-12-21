@@ -42,17 +42,17 @@ ag_check( in_array( 'phase-change', $by_id[ $formula ]['topics'], true ), 'Pods 
 ag_check( 4 === count( $by_id[ $formula ]['authors'] ), 'Semicolon parsing ignores the trailing empty author.' );
 $row = agarwal_paper_markup( $by_id[ $formula ] );
 ag_check( strpos( $row, 'In<sub>2</sub>Se<sub>3</sub>' ) !== false && strpos( $row, 'Never display' ) === false, 'Public title uses formatted Name, never the internal Title.' );
-ag_check( strpos( $row, 'O. Alpha et al. · R. Agarwal' ) !== false && strpos( $row, 'T. Beta' ) === false, 'Three other authors show only the first, et al., and Ritesh last.' );
-ag_check( strpos( agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'Two Beta', 'Three Gamma', 'Four Delta', 'Ritesh Agarwal' ) ) ), 'et al. · R. Agarwal' ) !== false, 'More than three other authors add et al. and Ritesh last.' );
+ag_check( strpos( $row, 'O. Alpha, T. Beta, T. Gamma, R. Agarwal' ) !== false && strpos( $row, 'et al.' ) === false, 'Exactly three other authors retain all names, followed by comma and Ritesh.' );
+ag_check( 'O. Alpha, T. Beta, T. Gamma et al., R. Agarwal' === agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'Two Beta', 'Three Gamma', 'Four Delta', 'Ritesh Agarwal' ) ) ), 'More than three other authors retain the first three, then et al., Ritesh; no middle dot.' );
 ag_check( false === strpos( agarwal_paper_authors( array( 'authors' => array( 'One Alpha' ) ) ), 'Agarwal' ), 'Absent authors are never invented.' );
 ag_check( 'Collective authors' === agarwal_paper_authors( array( 'authors' => array(), 'authorNote' => 'Collective authors' ) ), 'Collective author fallback remains supported.' );
-ag_check( strpos( agarwal_paper_authors( array( 'authors' => array( 'One Alpha' ), 'authorsIncomplete' => true ) ), 'et al.' ) !== false, 'Legacy incomplete-author formatting remains supported.' );
+ag_check( 'O. Alpha' === agarwal_paper_authors( array( 'authors' => array( 'One Alpha' ), 'authorsIncomplete' => true ) ), 'Legacy flags cannot override the explicit more-than-three-author threshold.' );
 foreach ( array( 'Ritesh Agarwal', 'R. Agarwal', 'R Agarwal', 'Agarwal, Ritesh', 'Agarwal, R.' ) as $alias ) {
-	ag_check( 'O. Alpha et al. · R. Agarwal' === agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'Two Beta', $alias, 'Three Gamma' ) ) ), 'First-author-only formatting recognizes entered group-author variant: ' . $alias );
+	ag_check( 'O. Alpha, T. Beta, T. Gamma, R. Agarwal' === agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'Two Beta', $alias, 'Three Gamma' ) ) ), 'Three-author formatting recognizes entered group-author variant: ' . $alias );
 }
-ag_check( 'O. Alpha, T. Beta · R. Agarwal' === agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'R. Agarwal', 'Two Beta' ) ) ), 'Two other authors retain both names before Ritesh.' );
-ag_check( 'O. Alpha et al.' === agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'Two Beta', 'Three Gamma' ) ) ), 'Three authors without Ritesh abbreviate without inventing his credit.' );
-ag_check( '· R. Agarwal' !== agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'Rohit Agarwal' ) ) ) && strpos( agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'Rohit Agarwal' ) ) ), '· R. Agarwal' ) === false, 'A different full first name is not identified as Ritesh.' );
+ag_check( 'O. Alpha, T. Beta, R. Agarwal' === agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'R. Agarwal', 'Two Beta' ) ) ), 'Two other authors retain both names before comma and Ritesh.' );
+ag_check( 'O. Alpha, T. Beta, T. Gamma' === agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'Two Beta', 'Three Gamma' ) ) ), 'Three authors without Ritesh retain all names without inventing his credit.' );
+ag_check( 'R. Agarwal, O. Alpha' === agarwal_paper_authors( array( 'authors' => array( 'Rohit Agarwal', 'One Alpha' ) ) ), 'A different full first name is treated as an ordinary author without moving it to the end.' );
 ag_check( $catalog['papers'][0]['id'] === (string) $formula, 'Dated papers precede year-only papers within the same year.' );
 ag_check( '' === agarwal_record_date( '2026-02-30' ) && '' === agarwal_record_date( '' ), 'Invalid and empty dates never become today.' );
 $draft = ag_add( 'publication', array( 'post_title' => 'Draft', 'post_status' => 'draft', 'ag_paper_name' => 'Do not leak me' ) );

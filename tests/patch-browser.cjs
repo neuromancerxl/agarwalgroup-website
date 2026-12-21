@@ -115,7 +115,7 @@ function check(ok, label) { if (!ok) throw new Error(label); checks++; console.l
   await evaluate(`(()=>{const i=document.querySelector('#paper-search');i.value=${JSON.stringify(query)};i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   check(await evaluate(`document.querySelector('#publication-list').textContent.includes('Reversible switching')`),`Browser search finds chemical fixture: ${query}`);
  }
- check(await evaluate(`document.querySelector('#publication-list').textContent.includes('O. Alpha et al. · R. Agarwal')`),`Browser citation uses first-author-only format and abbreviated Ritesh input.`);
+ check(await evaluate(`document.querySelector('#publication-list').textContent.includes('O. Alpha, T. Beta, T. Gamma, R. Agarwal')`),`Browser citation retains three other authors and comma before Ritesh, without et al. or a middle dot.`);
  await shot('patch-chemical-search');
  await go(pages.people.url);
  check(await evaluate(`document.querySelectorAll('.member-bio-details').length>0&&[...document.querySelectorAll('.member-bio-details')].every(d=>!d.open)`),'Bios exist and start collapsed.');
