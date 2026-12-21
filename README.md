@@ -4,7 +4,7 @@ Version 2 connects the approved Penn design to the four existing Pods content ty
 
 Requires WordPress 6.6+, PHP 7.4+, and the existing Pods configuration. Tested configuration: Pods 3.3.9.5. See [release notes](RELEASE_NOTES.md) for the completed changes and verification results.
 
-Version **2.1.2** keeps page-local patterns directly editable inside **Edit Page**, including the Research/People layouts tagged with `metadata.patternName`. WordPress's automatic restriction on unsynced patterns is disabled in the Page editor, so individual card selectors work without entering Edit pattern. Pattern metadata, shared originals, explicit locks, and record data are preserved. Papers, selected News, slides, and Alumni selections have no fixed count limits. There is no separate content-update menu. Publication author formatting retains the corrected 2.0.2 rule below.
+Version **2.1.3** uses one selected-publications editor for all Research sections, crops uploaded PhD photos into square frames, and adds an explicit **Add PhD card** button below the PhD grid. Page-local patterns remain directly editable inside **Edit Page**, including layouts tagged with `metadata.patternName`. Pattern metadata, shared originals, explicit locks, uploads, and record data are preserved. Manual selections have no fixed count limits. There is no separate content-update menu. Publication author formatting retains the corrected 2.0.2 rule below.
 
 ## Deploy an existing site
 
@@ -31,15 +31,16 @@ In **Pages → All Pages → choose page → Edit**, select the relevant block a
 
 | Block | Use |
 | --- | --- |
-| Selected publications | Choose/order any number of papers. Compact research style changes presentation without dropping selections. |
+| Selected publications | Choose/order any number of papers. All three Research sections use this same control. An unavailable old reference remains as a replaceable/removable selection; it is never assigned to an unrelated record. |
 | Publication catalog | All published papers, 10 per page, with search/year/topic filters and a working server-rendered fallback. |
 | Research slideshow | Add/reorder its Media Card blocks using the normal block controls. The editor shows all slides; the website rotates every 4 seconds. |
 | Media Card | Choose the record and Home/Research placement. Framing / Home heading emphasis associates the slide with Quantum, Photonics, or Phase change without adding a Pods field. |
 | PhD card | Choose a Person once. Choose/replace/remove the photo through Media Library controls. A blank photo uses a placeholder. Duplicate or add the block for another PhD; remove it normally. |
+| PhD cards | The existing grid has an **Add PhD card** button. It inserts a blank card inside the grid and selects it so you can choose a published PhD and photo. Add as many as needed; no seven-person cap. |
 | Alumni list | Show all published Alumni by graduation year, or choose and order individual records. |
 | Selected news / News archive | Select/order any number of stories, or show the date-sorted paginated archive. Manual selections are not truncated to the archive's page size. |
 
-PI prose, Research descriptions, and other ordinary page text stay editable as native WordPress blocks. For the PI photo, select the empty Image block inside its photo slot and choose an existing Media Library image. PI has no People record. PhD photos stay square, scientific figures use a contained 4:3 frame, and PI framing stays as before. PhD bios start closed, open independently, and retain their complete text; an empty bio has no toggle.
+PI prose, Research descriptions, and other ordinary page text stay editable as native WordPress blocks. For the PI photo, select the empty Image block inside its photo slot and choose an existing Media Library image. PI has no People record. Uploaded PhD photos use a square cropping frame with `object-fit: cover` in the editor and on the website; the uploaded file is retained at its original dimensions. Scientific figures use a contained 4:3 frame, and PI framing stays as before. PhD bios start closed, open independently, and retain their complete text; an empty bio has no toggle.
 
 Media captions join nonempty **bold caption**, explanation, and linked link text with **one space** between components. Enter punctuation in the fields. Research cards can omit the bold caption. A link URL belongs behind its link text; no URL makes that text plain. Optional HEX backgrounds override placement defaults. Home and Research may select different Media Card records that reuse the same attachment.
 
@@ -84,6 +85,8 @@ The Penn Engineering logo is the only bundled image. The five content images wer
 `inc/legacy.php` contains only hashes identifying old saved paper references, not titles, authors, or a second database. Matching is exact after basic normalization; ambiguous records require a manual choice. Existing Generic Posts are preserved in WordPress, but converted News placements use `lab_news`.
 
 ## Verification
+
+`tests/editor-consistency.php` prepares mixed known/unknown paper references, a portrait-shaped upload, and seven existing PhD cards. `tests/editor-consistency.cjs` checks the same list UI in all three Research sections, replacement/add/remove and Save/reload, square editor/public photo geometry at desktop/phone widths, and adding an eighth published PhD with a photo. It also checks the original file hash and the Pods/attachment snapshot after page editing.
 
 `tests/pattern-editing.php` creates native page patterns using the exact `metadata.patternName` structure supplied from Penn and checks the Page-only editor setting. `tests/pattern-editing.cjs` exercises actual mouse selection, dropdown replacement, Save/reload, retained metadata, and explicit-lock enforcement. This covers the native unsynced-pattern mode that the earlier shared-reference tests missed.
 

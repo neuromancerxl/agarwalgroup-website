@@ -139,10 +139,19 @@ function agarwal_editor_prepare_content( $content ) {
 			if ( 'core/group' === $block['blockName'] && ( in_array( 'home-papers', $classes, true ) || in_array( 'research-papers', $classes, true ) ) && $block['innerBlocks'] ) {
 				$ids = array(); $only_papers = true;
 				foreach ( $block['innerBlocks'] as $child ) {
-					$id = 'agarwal/paper' === $child['blockName'] ? agarwal_resolve_paper_id( $child['attrs']['paperId'] ?? '' ) : 0;
-					if ( ! $id ) { $only_papers = false; break; } $ids[] = $id;
+					$reference = $child['attrs']['paperId'] ?? '';
+					if ( 'agarwal/paper' !== $child['blockName'] || ! is_scalar( $reference ) ) { $only_papers = false; break; }
+					$ids[] = agarwal_resolve_paper_id( $reference ) ?: (string) $reference;
 				}
 				if ( $only_papers ) { $result[] = agarwal_dynamic_block( 'paper-list', array( 'paperIds' => $ids, 'compact' => in_array( 'research-papers', $classes, true ), 'className' => in_array( 'research-papers', $classes, true ) ? 'research-papers' : 'home-papers' ) ); ++$changes; continue; }
+			}
+			if ( 'core/group' === $block['blockName'] && in_array( 'phd-grid', $classes, true ) ) {
+				$custom = array_filter( $block['innerBlocks'], function ( $child ) { return 'agarwal/person' !== $child['blockName']; } );
+				$unsupported = array_diff( array_keys( $block['attrs'] ), array( 'className', 'layout', 'metadata', 'lock', 'templateLock' ) );
+				if ( ! $custom && ! $unsupported && 'default' === ( $block['attrs']['layout']['type'] ?? 'default' ) ) {
+					$attributes = array_intersect_key( $block['attrs'], array_flip( array( 'className', 'metadata', 'lock', 'templateLock' ) ) );
+					$result[] = agarwal_dynamic_block( 'phd-grid', $attributes, $block['innerBlocks'] ); ++$changes; continue;
+				}
 			}
 			$result[] = $block;
 		}
@@ -169,7 +178,7 @@ function agarwal_render_legacy_person( $attributes ) {
 	preg_match( '~<p\b[^>]*class="[^"]*member-years[^"]*"[^>]*>(.*?)</p>~s', $source, $year );
 	preg_match( '~<p\b[^>]*class="[^"]*member-bio[^"]*"[^>]*>(.*?)</p>~s', $source, $bio );
 	$photo_id = absint( $attributes['photoId'] ?? 0 );
-	$photo = $photo_id && wp_attachment_is_image( $photo_id ) ? wp_get_attachment_image( $photo_id, 'full', false, array( 'class' => 'member-photo' ) ) : '<div class="member-photo photo-placeholder">Photo</div>';
+	$photo = agarwal_person_photo( $photo_id );
 	return '<article ' . get_block_wrapper_attributes( array( 'class' => 'member-card' ) ) . '><div class="member-heading">' . $photo . '<div><h3>' . esc_html( wp_strip_all_tags( $name[1] ?? '' ) ) . '</h3><p class="member-years">' . esc_html( wp_strip_all_tags( $year[1] ?? '' ) ) . '</p></div></div>' . ( empty( $bio[1] ) ? '' : '<details class="member-bio-details"><summary><span class="bio-closed">Read bio</span><span class="bio-open">Hide bio</span></summary><div class="member-bio">' . wp_kses_post( $bio[1] ) . '</div></details>' ) . '</article>';
 }
 

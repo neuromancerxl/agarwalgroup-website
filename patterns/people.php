@@ -89,11 +89,9 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- wp:heading {"level":2,"anchor":"phd-title"} -->
 <h2 id="phd-title" class="wp-block-heading">PhD students</h2>
 <!-- /wp:heading -->
-<!-- wp:group {"className":"phd-grid","layout":{"type":"default"}} -->
-<div class="wp-block-group phd-grid">
+<!-- wp:agarwal/phd-grid -->
 <!-- wp:agarwal/person /-->
-</div>
-<!-- /wp:group -->
+<!-- /wp:agarwal/phd-grid -->
 </section>
 <!-- /wp:group -->
 <!-- wp:group {"tagName":"section","anchor":"alumni","className":"people-section","layout":{"type":"default"}} -->

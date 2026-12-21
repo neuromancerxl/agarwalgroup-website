@@ -1,7 +1,7 @@
 /*
 Theme Name: Agarwal Group
 Description: Editable research group website for the University of Pennsylvania.
-Version: 2.1.2
+Version: 2.1.3
 Requires at least: 6.6
 Requires PHP: 7.4
 Text Domain: agarwal-group
@@ -375,6 +375,8 @@ figcaption { margin-top: 9px; color: var(--muted); font-size: 12px; line-height:
 .member-card { padding-top: 24px; border-top: 1px solid var(--line); }
 .member-heading { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 20px; margin-bottom: 18px; }
 .member-photo { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+.member-photo-frame { position: relative; overflow: hidden; }
+.member-photo-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .photo-placeholder { display: grid; place-items: center; border: 1px solid var(--line); background: #eef1ed; color: var(--muted); font-family: "Instrument Serif", Georgia, serif; font-size: 40px; }
 .member-heading h3 { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; }
 .member-years { margin: 7px 0 0; color: var(--accent); font-size: 12px; }

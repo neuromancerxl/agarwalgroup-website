@@ -93,7 +93,7 @@ function agarwal_register_blocks() {
 
 	register_block_type( __DIR__ . '/blocks/paper', array( 'render_callback' => 'agarwal_render_paper_block' ) );
 	register_block_type( __DIR__ . '/blocks/publications', array( 'render_callback' => 'agarwal_render_publications_block' ) );
-	foreach ( array( 'media' => 'media', 'slideshow' => 'slideshow', 'person' => 'person', 'alumni' => 'alumni', 'news' => 'news', 'paper-list' => 'paper_list' ) as $name => $callback ) {
+	foreach ( array( 'media' => 'media', 'slideshow' => 'slideshow', 'person' => 'person', 'phd-grid' => 'phd_grid', 'alumni' => 'alumni', 'news' => 'news', 'paper-list' => 'paper_list' ) as $name => $callback ) {
 		register_block_type( __DIR__ . '/blocks/' . $name, array( 'render_callback' => 'agarwal_render_' . $callback . '_block' ) );
 	}
 	register_block_style( 'core/gallery', array( 'name' => 'agarwal-slideshow', 'label' => __( 'Research slideshow', 'agarwal-group' ) ) );

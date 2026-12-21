@@ -32,6 +32,7 @@
   }
   function ordered(props, field, label, options) {
     const ids = props.attributes[field] || [];
+    const selected = ids.map(String);
     function update(next) { props.setAttributes({ [field]: next }); }
     function move(index, direction) {
       const next = ids.slice(); const other = index + direction;
@@ -39,15 +40,15 @@
     }
     return h("div", null, h("p", null, "Choose, add, remove, and arrange records."),
       ids.map(function (id, index) {
-        const choices = (options || []).filter(function (item) { return Number(item.value) === id || !ids.includes(Number(item.value)); });
-        if (!choices.some(function (item) { return Number(item.value) === id; })) choices.push({ value: String(id), label: "Unavailable #" + id + " — replace or remove" });
+        const choices = (options || []).filter(function (item) { return String(item.value) === String(id) || !selected.includes(String(item.value)); });
+        if (id && !choices.some(function (item) { return String(item.value) === String(id); })) choices.push({ value: String(id), label: "Unavailable: " + id + " — replace or remove" });
         return h("div", { key: index, className: "agarwal-record-control" },
-          select(label + " " + (index + 1), id, choices, function (value) { const next = ids.slice(); if (value) next[index] = Number(value); else next.splice(index, 1); update(next); }),
+          select(label + " " + (index + 1), id, choices, function (value) { const next = ids.slice(); if (value) next[index] = /^\d+$/.test(String(value)) ? Number(value) : String(value); else next.splice(index, 1); update(next); }),
           h(ui.Button, { variant: "secondary", disabled: index === 0, onClick: function () { move(index, -1); }, label: "Move up" }, "↑"),
           h(ui.Button, { variant: "secondary", disabled: index === ids.length - 1, onClick: function () { move(index, 1); }, label: "Move down" }, "↓"),
           h(ui.Button, { isDestructive: true, onClick: function () { update(ids.filter(function (_, i) { return i !== index; })); } }, "Remove"));
       }),
-      select("Add " + label, "", (options || []).filter(function (item) { return !ids.includes(Number(item.value)); }), function (id) { if (id) update(ids.concat(Number(id))); }));
+      select("Add " + label, "", (options || []).filter(function (item) { return !selected.includes(String(item.value)); }), function (id) { if (id) update(ids.concat(Number(id))); }));
   }
   function register(name, edit, nested) {
     blocks.registerBlockType("agarwal/" + name, { edit: edit, save: function () { return nested ? h(editor.InnerBlocks.Content) : null; } });
@@ -92,6 +93,17 @@
     return frame(props, "PhD card", controls, h(React.Fragment, null,
       !props.attributes.personId && !props.isSelected && picker,
       (props.attributes.personId || props.attributes.legacyContent) && preview(props, "person")), error);
+  }, true);
+  register("phd-grid", function (props) {
+    function addCard() {
+      const card = blocks.createBlock("agarwal/person", { photoSelected: true });
+      const store = window.wp.data.dispatch("core/block-editor");
+      store.insertBlocks(card, window.wp.data.select("core/block-editor").getBlockOrder(props.clientId).length, props.clientId);
+      store.selectBlock(card.clientId);
+    }
+    return h("div", editor.useBlockProps({className:"agarwal-editor-phd-grid"}),
+      h(editor.InnerBlocks, {allowedBlocks:["agarwal/person"],templateLock:props.attributes.templateLock || false,
+        renderAppender:function(){return h(ui.Button,{variant:"secondary",icon:"plus",onClick:addCard},"Add PhD card");}}));
   }, true);
   ["publications"].forEach(function (name) {
     register(name, function (props) {

@@ -19,7 +19,7 @@
       "type": "array",
       "default": [],
       "items": {
-        "type": "integer"
+        "type": ["integer", "string"]
       }
     }
   }

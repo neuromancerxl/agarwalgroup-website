@@ -122,6 +122,15 @@ function agarwal_render_slideshow_block( $attributes, $content ) {
 	return '<div ' . get_block_wrapper_attributes( array( 'class' => 'is-style-agarwal-slideshow agarwal-slides' ) ) . '>' . $content . '</div>';
 }
 
+function agarwal_person_photo( $id ) {
+	if ( ! $id || ! wp_attachment_is_image( $id ) ) { return '<div class="member-photo photo-placeholder" aria-hidden="true">Photo</div>'; }
+	return '<div class="member-photo member-photo-frame">' . wp_get_attachment_image( $id, 'full', false, array( 'class' => 'member-photo-image' ) ) . '</div>';
+}
+
+function agarwal_render_phd_grid_block( $attributes, $content ) {
+	return '<div ' . get_block_wrapper_attributes( array( 'class' => 'phd-grid' ) ) . '>' . $content . '</div>';
+}
+
 function agarwal_render_person_block( $attributes, $content ) {
 	$id = absint( $attributes['personId'] ?? 0 );
 	$post = agarwal_published_record( $id, 'person' );
@@ -129,10 +138,10 @@ function agarwal_render_person_block( $attributes, $content ) {
 	$year = agarwal_record_text( $id, 'ag_joining_year' );
 	$year = preg_match( '/^\d{4}$/D', $year ) ? $year : '';
 	$bio = agarwal_record_text( $id, 'ag_biography' );
-	$photo = false !== strpos( $content, '<img' ) ? $content : '<div class="member-photo photo-placeholder" aria-hidden="true">Photo</div>';
+	$photo = false !== strpos( $content, '<img' ) ? '<div class="member-photo member-photo-frame">' . $content . '</div>' : agarwal_person_photo( 0 );
 	if ( ! empty( $attributes['photoSelected'] ) ) {
 		$photo_id = absint( $attributes['photoId'] ?? 0 );
-		$photo = $photo_id && wp_attachment_is_image( $photo_id ) ? wp_get_attachment_image( $photo_id, 'full', false, array( 'class' => 'member-photo' ) ) : '<div class="member-photo photo-placeholder" aria-hidden="true">Photo</div>';
+		$photo = agarwal_person_photo( $photo_id );
 	}
 	return '<article ' . get_block_wrapper_attributes( array( 'class' => 'member-card' ) ) . '><div class="member-heading">' . $photo . '<div><h3>' . esc_html( $post->post_title ) . '</h3>' .
 		( $year ? '<p class="member-years">' . esc_html( $year ) . '–present</p>' : '' ) . '</div></div>' .
@@ -204,10 +213,13 @@ function agarwal_render_paper_list_block( $attributes ) {
 	$catalog = agarwal_publication_catalog();
 	$by_id = is_wp_error( $catalog ) ? array() : array_column( $catalog['papers'], null, 'id' );
 	$html = '';
-	foreach ( agarwal_record_ids( $attributes['paperIds'] ?? array() ) as $id ) {
+	$seen = array();
+	foreach ( is_array( $attributes['paperIds'] ?? null ) ? $attributes['paperIds'] : array() as $reference ) {
+		$id = is_scalar( $reference ) ? agarwal_resolve_paper_id( $reference ) : 0;
+		if ( ! $id || isset( $seen[ $id ] ) ) { continue; } $seen[ $id ] = true;
 		if ( isset( $by_id[ (string) $id ] ) ) { $html .= agarwal_paper_markup( $by_id[ (string) $id ], $compact ); }
 	}
-	return $html ? '<div ' . get_block_wrapper_attributes() . '>' . $html . '</div>' : agarwal_editor_message( 'Choose and arrange published papers in the block settings.' );
+	return $html ? '<div ' . get_block_wrapper_attributes() . '>' . $html . '</div>' : agarwal_editor_message( 'Select this list to choose and arrange published papers.' );
 }
 
 /** Editor choices contain only published records and are available only to editors. */

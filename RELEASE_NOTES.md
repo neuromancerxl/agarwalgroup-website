@@ -1,5 +1,14 @@
 # Release notes
 
+## 2.1.3 — Consistent Research lists and expandable PhD cards
+
+- **One Research paper editor.** Nanophotonics/PCM stayed as individual legacy references when any entry could not be matched to a published Pods record. Those groups now become the same selected-publications list used by QM. Every unresolved reference remains in its original position as an unavailable selection that can be replaced or removed. Numeric selections remain compatible; the block schema also permits retained legacy strings. Unrelated custom content is preserved. Old instructions directing users to block settings were replaced with inline-selection instructions.
+- **Square uploaded PhD photos.** Use a dedicated square frame and cover-cropped image instead of relying on an image's aspect-ratio declaration while its intrinsic HTML dimensions still apply. This covers the editor, public rendering, and legacy-card fallback without resizing, replacing, or deleting the uploaded file. PI and scientific figure framing are unchanged.
+- **Add PhD card.** Recognized existing PhD grids gain a native nested-block container with an explicit Add PhD card button. Adding inserts/selects a blank card within the existing grid; choose its Person and Media Library photo using the current controls. There is no fixed card limit. Existing cards, ordering, explicit locks, and supported metadata are preserved. Explicitly customized native layouts are kept. New People starter layouts use the same container.
+- Preparation remains an ordinary unsaved Edit Page change. Review and save the Research/People pages after deployment. No Pods definitions or records are imported or rewritten. The Home alignment preview remains deferred.
+
+Verified on disposable WordPress: all three Research list controls, retained unresolved slots, picker replacement/add/remove, Save/reload, square portrait geometry in editor/public desktop/phone views, adding an eighth PhD with a selected record/photo, and unchanged upload bytes and Pods/attachment records. The focused run passed 12 server checks and 19 actual browser checks, with no invalid saved blocks or uncaught browser exceptions. Preservation, role/boundary, missing-plugin, and HTTP regressions also passed. Local results do not certify Penn deployment.
+
 ## 2.1.2 — Direct card selection in native page patterns
 
 Corrects the diagnosis of the remaining selection failure. The supplied Research content starts with a normal `core/group` carrying `metadata.patternName: "agarwal/research"`, not a `core/block` shared reference. WordPress automatically gives such unsynced patterns restricted content-only editing. This disables custom card blocks and produces the whole-layout highlight and Edit pattern toolbar, even when the theme's page preparation succeeded. Version 2.1.1 did not address that separate mechanism.

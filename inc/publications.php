@@ -120,7 +120,7 @@ function agarwal_render_paper_block( $attributes ) {
 			return '<div ' . get_block_wrapper_attributes() . '>' . agarwal_paper_markup( $paper, ! empty( $attributes['compact'] ) ) . '</div>';
 		}
 	}
-	return agarwal_editor_message( 'Choose a publication in the block settings.' );
+	return agarwal_editor_message( 'Select this reference to choose a publication.' );
 }
 
 function agarwal_publication_query( $key, $fallback = '' ) {

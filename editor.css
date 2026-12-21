@@ -53,8 +53,16 @@ body { font-family: "Manrope", Arial, sans-serif; }
 .agarwal-block-controls > button { margin: 8px 8px 0 0; }
 .wp-block-agarwal-person > .block-editor-inner-blocks { max-width: 128px; }
 .wp-block-agarwal-person .member-heading { grid-template-columns: 128px minmax(0, 1fr); }
+.agarwal-editor-phd-grid { display: block; }
+.agarwal-editor-phd-grid > .block-editor-inner-blocks > .block-editor-block-list__layout {
+ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 32px;
+}
+.agarwal-editor-phd-grid .block-list-appender { grid-column: 1 / -1; position: static; }
 @media (max-width: 600px) {
  .wp-block-agarwal-person .member-heading { grid-template-columns: 96px minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+ .agarwal-editor-phd-grid > .block-editor-inner-blocks > .block-editor-block-list__layout { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
  .agarwal-editor-slides > .block-editor-inner-blocks > .block-editor-block-list__layout { grid-template-columns: 1fr; }
