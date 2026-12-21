@@ -1,52 +1,43 @@
 <?php
-/** Publication records remain in JSON during the first WordPress release. */
+/** Publications come exclusively from the existing Pods-managed WordPress records. */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Full dates sort within a year; undated historical papers follow dated papers in that year. */
 function agarwal_publication_catalog() {
-	static $catalog;
-	if ( null !== $catalog ) {
-		return $catalog;
-	}
-	$file = get_theme_file_path( 'pubbase.json' );
-	$catalog = is_readable( $file ) ? json_decode( file_get_contents( $file ), true ) : null;
-	if ( ! is_array( $catalog ) || 1 !== ( $catalog['schemaVersion'] ?? null ) || ! isset( $catalog['papers'], $catalog['topics'] ) || ! is_array( $catalog['papers'] ) || ! is_array( $catalog['topics'] ) ) {
-		$catalog = new WP_Error( 'agarwal_catalog', __( 'The publication catalog is temporarily unavailable.', 'agarwal-group' ) );
-		return $catalog;
-	}
-	$topic_ids = array();
-	foreach ( $catalog['topics'] as $topic ) {
-		if ( empty( $topic['id'] ) || ! is_string( $topic['id'] ) || 'all' === $topic['id'] || empty( $topic['label'] ) || ! is_string( $topic['label'] ) || in_array( $topic['id'], $topic_ids, true ) ) {
-			$catalog = new WP_Error( 'agarwal_topics', __( 'The publication topics are temporarily unavailable.', 'agarwal-group' ) );
-			return $catalog;
-		}
-		$topic_ids[] = $topic['id'];
-	}
-	$paper_ids = array();
-	foreach ( $catalog['papers'] as $paper ) {
-		$valid = is_array( $paper ) && isset( $paper['id'], $paper['title'], $paper['journal'], $paper['year'], $paper['authors'], $paper['topics'], $paper['status'] );
-		if ( $valid ) {
-			$valid = is_string( $paper['id'] ) && '' !== $paper['id'] && ! in_array( $paper['id'], $paper_ids, true ) &&
-				is_string( $paper['title'] ) && is_string( $paper['journal'] ) && is_int( $paper['year'] ) &&
-				is_array( $paper['authors'] ) && is_array( $paper['topics'] ) && in_array( $paper['status'], array( 'published', 'preprint' ), true );
-		}
-		if ( $valid ) {
-			foreach ( $paper['authors'] as $author ) { if ( ! is_string( $author ) || '' === trim( $author ) ) { $valid = false; } }
-			foreach ( $paper['topics'] as $topic ) { if ( ! in_array( $topic, $topic_ids, true ) ) { $valid = false; } }
-			$doi = isset( $paper['doi'] ) && is_string( $paper['doi'] ) ? $paper['doi'] : '';
-			$url = $paper['url'] ?? ( $doi ? 'https://doi.org/' . $doi : '' );
-			if ( isset( $paper['authorNote'] ) && ! is_string( $paper['authorNote'] ) ) { $valid = false; }
-			$valid = $valid && is_string( $url ) && preg_match( '~^https?://~i', $url );
-		}
-		if ( ! $valid ) {
-			$catalog = new WP_Error( 'agarwal_papers', __( 'The publication records are temporarily unavailable.', 'agarwal-group' ) );
-			return $catalog;
-		}
-		$paper_ids[] = $paper['id'];
-	}
-	return $catalog;
+ $topics = array(
+  array( 'id' => 'quantum-materials', 'label' => 'Quantum materials' ),
+  array( 'id' => 'nanophotonics', 'label' => 'Nanophotonics' ),
+  array( 'id' => 'phase-change', 'label' => 'Phase-change materials' ),
+ );
+ $papers = array();
+ foreach ( agarwal_records( 'publication' ) as $post ) {
+  $id = $post->ID;
+  $name = agarwal_record_text( $id, 'ag_paper_name' );
+  if ( '' === wp_strip_all_tags( $name ) ) { continue; }
+  $date = agarwal_record_date( agarwal_record_text( $id, 'ag_publication_date' ) );
+  $old_year = agarwal_record_text( $id, 'ag_publication_year' );
+  $year = $date ? (int) substr( $date, 0, 4 ) : ( preg_match( '/^\d{4}$/D', $old_year ) ? (int) $old_year : 0 );
+  $authors = array_values( array_filter( array_map( 'trim', explode( ';', agarwal_record_text( $id, 'ag_authors' ) ) ), 'strlen' ) );
+  $selected = get_post_meta( $id, 'ag_research_topics', true );
+  $selected = is_array( $selected ) ? $selected : array( $selected );
+  $state = agarwal_record_text( $id, 'ag_publication_state' );
+  $papers[] = array(
+   'id' => (string) $id, 'title' => $name, 'titleHtml' => agarwal_formula( $name ),
+   'titleText' => html_entity_decode( wp_strip_all_tags( $name ), ENT_QUOTES, 'UTF-8' ),
+   'authors' => $authors, 'journal' => agarwal_record_text( $id, 'ag_journal' ),
+   'year' => $year, 'date' => $date,
+   'status' => 'preprint' === $state ? 'preprint' : 'published',
+   'topics' => array_values( array_intersect( array_column( $topics, 'id' ), $selected ) ),
+   'url' => esc_url_raw( agarwal_record_text( $id, 'ag_article_url' ), array( 'http', 'https' ) ),
+  );
+ }
+ usort( $papers, function ( $a, $b ) {
+  return ( $b['year'] <=> $a['year'] ) ?: strcmp( $b['date'], $a['date'] ) ?: ( (int) $b['id'] <=> (int) $a['id'] );
+ } );
+ return array( 'schemaVersion' => 1, 'papers' => $papers, 'topics' => $topics );
 }
 
 function agarwal_author_initials( $name ) {
@@ -85,18 +76,21 @@ function agarwal_paper_authors( $paper ) {
 
 function agarwal_paper_markup( $paper, $compact = false ) {
 	$url = $paper['url'] ?? ( empty( $paper['doi'] ) ? '' : 'https://doi.org/' . $paper['doi'] );
-	$link = '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( $paper['title'] ) . '</a>';
+	$link = agarwal_formula( $paper['title'] );
+	if ( $url ) { $link = '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . $link . '</a>'; }
 	$preprint = 'preprint' === $paper['status'];
 	if ( $compact ) {
-		return '<div class="paper-link">' . $link . '<span>' . esc_html( $paper['journal'] . ' · ' . $paper['year'] . ( $preprint ? ' · Preprint' : '' ) ) . '</span></div>';
+		$details = array_filter( array( $paper['journal'], $paper['year'] ?: '', $preprint ? 'Preprint' : '' ), 'strlen' );
+		return '<div class="paper-link">' . $link . '<span>' . esc_html( implode( ' · ', $details ) ) . '</span></div>';
 	}
 	return '<article class="paper-row" data-paper-id="' . esc_attr( $paper['id'] ) . '">' .
-		'<span class="paper-year">' . esc_html( $paper['year'] ) . '</span>' .
+		'<span class="paper-year">' . esc_html( $paper['year'] ?: '' ) . '</span>' .
 		'<div><h3>' . $link . '</h3><p>' . esc_html( agarwal_paper_authors( $paper ) ) . '</p></div>' .
 		'<div class="paper-journal">' . esc_html( $paper['journal'] ) . ( $preprint ? '<span>Preprint</span>' : '' ) . '</div></article>';
 }
 
 function agarwal_render_paper_block( $attributes ) {
+	$attributes['paperId'] = (string) agarwal_resolve_paper_id( $attributes['paperId'] ?? '' );
 	$catalog = agarwal_publication_catalog();
 	if ( is_wp_error( $catalog ) ) {
 		return '<p class="publication-message">' . esc_html( $catalog->get_error_message() ) . '</p>';
@@ -106,7 +100,7 @@ function agarwal_render_paper_block( $attributes ) {
 			return '<div ' . get_block_wrapper_attributes() . '>' . agarwal_paper_markup( $paper, ! empty( $attributes['compact'] ) ) . '</div>';
 		}
 	}
-	return '<p class="publication-message">' . esc_html__( 'Choose a publication in the block settings.', 'agarwal-group' ) . '</p>';
+	return agarwal_editor_message( 'Choose a publication in the block settings.' );
 }
 
 function agarwal_publication_query( $key, $fallback = '' ) {
@@ -147,26 +141,26 @@ function agarwal_render_publications_block() {
 	$topic_ids = array_column( $catalog['topics'], 'id' );
 	if ( ! in_array( $topic, $topic_ids, true ) ) { $topic = 'all'; }
 	$papers = array_values( array_filter( $catalog['papers'], function ( $paper ) use ( $search, $topic, $year ) {
-		$haystack = implode( ' ', array_merge( array( $paper['title'], $paper['journal'], $paper['year'], agarwal_paper_authors( $paper ) ), $paper['authors'] ) );
+		$haystack = implode( ' ', array_merge( array( $paper['titleText'], $paper['journal'], $paper['year'], $paper['status'], agarwal_paper_authors( $paper ) ), $paper['authors'] ) );
 		return ( 'all' === $topic || in_array( $topic, $paper['topics'], true ) ) &&
 			( 'all' === $year || (string) $paper['year'] === $year ) &&
 			( '' === $search || false !== stripos( $haystack, $search ) );
 	} ) );
 	$order = array_flip( array_column( $catalog['papers'], 'id' ) );
 	usort( $papers, function ( $a, $b ) use ( $order ) {
-		return ( $b['year'] <=> $a['year'] ) ?: ( $order[ $a['id'] ] <=> $order[ $b['id'] ] );
+		return $order[ $a['id'] ] <=> $order[ $b['id'] ];
 	} );
 	$total_pages = (int) ceil( count( $papers ) / 10 );
 	$current = max( 1, min( max( 1, $total_pages ), absint( agarwal_publication_query( 'ag_page', '1' ) ) ) );
 	$visible = array_slice( $papers, ( $current - 1 ) * 10, 10 );
-	$years = array_unique( array_column( $catalog['papers'], 'year' ) );
+	$years = array_filter( array_unique( array_column( $catalog['papers'], 'year' ) ) );
 	rsort( $years );
 	$base = get_permalink();
 	$params = array( 'ag_search' => $search, 'ag_topic' => $topic, 'ag_year' => $year );
 	wp_enqueue_script( 'agarwal-publications', get_theme_file_uri( 'publications.js' ), array(), agarwal_asset_version( 'publications.js' ), true );
 	wp_add_inline_script( 'agarwal-publications', 'window.agarwalPublications = ' . wp_json_encode( array(
-		'catalogUrl' => get_theme_file_uri( 'pubbase.json' ), 'topic' => $topic, 'page' => $current,
-	) ) . ';', 'before' );
+		'catalog' => $catalog, 'topic' => $topic, 'page' => $current,
+	), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';', 'before' );
 
 	ob_start();
 	?>

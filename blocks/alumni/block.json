@@ -1,0 +1,14 @@
+{
+  "apiVersion": 3,
+  "version": "2.0.0",
+  "category": "widgets",
+  "textdomain": "agarwal-group",
+  "supports": {
+    "html": false
+  },
+  "editorScript": "agarwal-editor",
+  "name": "agarwal/alumni",
+  "title": "Alumni list",
+  "icon": "groups",
+  "attributes": {}
+}

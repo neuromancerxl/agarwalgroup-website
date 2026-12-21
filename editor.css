@@ -3,11 +3,46 @@ body { font-family: "Manrope", Arial, sans-serif; }
 .wp-block { max-width: none; }
 .research-nav, .people-nav { position: static; }
 .home-intro { align-items: start; }
-.wp-block-gallery.has-nested-images.is-style-agarwal-slideshow { display: flex !important; flex-wrap: wrap; gap: 16px; }
-.wp-block-gallery.has-nested-images.is-style-agarwal-slideshow > figure.wp-block-image { width: calc(50% - 8px) !important; }
+.wp-block-gallery.has-nested-images.is-style-agarwal-slideshow {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+.wp-block-gallery.has-nested-images.is-style-agarwal-slideshow > figure.wp-block-image {
+  display: flex;
+  flex-direction: column;
+  width: calc(50% - 8px) !important;
+  height: auto;
+  min-width: 0;
+}
+/* Core's cropped gallery uses 100% image height, leaving no room for captions below. */
+.wp-block-gallery.has-nested-images.is-style-agarwal-slideshow figure.wp-block-image img {
+  flex: none !important;
+  width: 100%;
+  height: auto !important;
+  aspect-ratio: 4 / 3;
+  object-fit: contain !important;
+}
 .home-text h1 span { color: #f3f4f0; }
 .wp-block-agarwal-paper { margin: 0; }
-.agarwal-editor-note { padding: 12px; margin: 14px 0; border: 1px solid #d4dcd5; color: #5b6762; font-size: 13px; }
+.agarwal-editor-note { padding: 12px; margin: 14px 0; border: 1px solid #d7deea; background: white; color: #536078; font-size: 13px; }
 .wp-block-agarwal-paper .components-placeholder { min-width: 0; }
 .wp-block-agarwal-paper .components-placeholder__fieldset { display: block; width: 100%; }
 .wp-block-agarwal-paper .components-combobox-control { width: 100%; }
+
+/* Dynamic slides are normal flow in the canvas; no cropped-gallery caption overlay. */
+.agarwal-editor-slides > .block-editor-inner-blocks > .block-editor-block-list__layout {
+ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start;
+}
+.agarwal-editor-slides .wp-block-agarwal-media { min-width: 0; }
+.agarwal-editor-slides .slide { width: 100%; margin: 0; }
+.agarwal-editor-slides .slide img { height: auto; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+.agarwal-record-control { padding: 12px 0; border-bottom: 1px solid #d7deea; }
+.agarwal-record-control button { margin: 0 6px 8px 0; }
+.wp-block-agarwal-person > .block-editor-inner-blocks { max-width: 128px; }
+.wp-block-agarwal-person .member-heading .photo-placeholder { display: none; }
+.wp-block-agarwal-person .member-heading { grid-template-columns: 1fr; }
+@media (max-width: 600px) {
+ .agarwal-editor-slides > .block-editor-inner-blocks > .block-editor-block-list__layout { grid-template-columns: 1fr; }
+}

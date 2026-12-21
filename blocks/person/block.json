@@ -1,0 +1,19 @@
+{
+  "apiVersion": 3,
+  "version": "2.0.0",
+  "category": "widgets",
+  "textdomain": "agarwal-group",
+  "supports": {
+    "html": false
+  },
+  "editorScript": "agarwal-editor",
+  "name": "agarwal/person",
+  "title": "PhD card",
+  "icon": "admin-users",
+  "attributes": {
+    "personId": {
+      "type": "string",
+      "default": ""
+    }
+  }
+}

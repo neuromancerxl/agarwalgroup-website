@@ -80,9 +80,9 @@
       const validTopics = Array.isArray(paper.topics) && paper.topics.every(function(topic) {
         return topicIds.has(topic);
       });
-      if (!paper.id || paperIds.has(paper.id) || !paper.title || !paper.journal ||
+      if (!paper.id || paperIds.has(paper.id) || !paper.title || typeof paper.journal !== "string" ||
           !Number.isInteger(paper.year) || !validAuthors || !validTopics ||
-          !["published", "preprint"].includes(paper.status) || !/^https?:\/\//i.test(paperUrl(paper))) {
+          !["published", "preprint"].includes(paper.status) || (paperUrl(paper) && !/^https?:\/\//i.test(paperUrl(paper)))) {
         throw new Error("Invalid or duplicate publication: " + paper.id);
       }
       paperIds.add(paper.id);
@@ -90,11 +90,24 @@
   }
 
   function createPaperLink(paper) {
-    const link = document.createElement("a");
-    link.href = paperUrl(paper);
+    const link = document.createElement(paperUrl(paper) ? "a" : "span");
+    if (paperUrl(paper)) link.href = paperUrl(paper);
     link.target = "_blank";
     link.rel = "noopener";
-    link.textContent = paper.title;
+    // The server supplies sanitized sub/sup markup; do not accept arbitrary HTML.
+    const template = document.createElement("template");
+    template.innerHTML = paper.titleHtml || "";
+    function appendFormula(source, target) {
+      Array.from(source.childNodes).forEach(function (node) {
+        if (node.nodeType === Node.TEXT_NODE) target.append(document.createTextNode(node.textContent));
+        else if (node.nodeType === Node.ELEMENT_NODE && ["SUB", "SUP"].includes(node.tagName)) {
+          const child = document.createElement(node.tagName.toLowerCase());
+          appendFormula(node, child); target.append(child);
+        } else if (node.nodeType === Node.ELEMENT_NODE) appendFormula(node, target);
+      });
+    }
+    appendFormula(template.content, link);
+    if (!paper.titleHtml) link.textContent = paper.titleText || paper.title;
     return link;
   }
 
@@ -105,7 +118,7 @@
 
     const year = document.createElement("span");
     year.className = "paper-year";
-    year.textContent = paper.year;
+    year.textContent = paper.year || "";
 
     const details = document.createElement("div");
     const title = document.createElement("h3");
@@ -157,7 +170,7 @@
     allYears.textContent = "All years";
     yearFilter.append(allYears);
 
-    const years = [...new Set(papers.map(function(paper) { return paper.year; }))];
+    const years = [...new Set(papers.map(function(paper) { return paper.year; }).filter(Boolean))];
     years.sort(function(a, b) { return b - a; });
     years.forEach(function(year) {
       const option = document.createElement("option");
@@ -171,7 +184,7 @@
   function filteredPapers() {
     const search = paperSearch.value.trim().toLowerCase();
     return papers.filter(function(paper) {
-      const searchableText = [paper.title, paper.journal, paper.year, paper.status, ...paper.authors,
+      const searchableText = [paper.titleText || paper.title, paper.journal, paper.year, paper.status, ...paper.authors,
         formatAuthors(paper), paper.authorNote || ""].join(" ").toLowerCase();
       const matchesText = searchableText.includes(search);
       const matchesYear = yearFilter.value === "all" || String(paper.year) === yearFilter.value;
@@ -272,11 +285,9 @@
   async function loadPublications() {
     publicationList.setAttribute("aria-busy", "true");
     try {
-      const response = await fetch(configuration.catalogUrl, { cache: "no-store" });
-      if (!response.ok) throw new Error("Publication catalog request failed: " + response.status);
-      const catalog = await response.json();
+      const catalog = configuration.catalog;
       validateCatalog(catalog);
-      papers = catalog.papers.slice().sort(function(a, b) { return b.year - a.year; });
+      papers = catalog.papers.slice();
       createTopicFilters(catalog.topics);
       populateYears();
       paperSearch.addEventListener("input", resetPublicationPage);

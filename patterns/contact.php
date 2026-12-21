@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <h2 class="wp-block-heading">Ritesh Agarwal</h2>
 <!-- /wp:heading -->
 <!-- wp:paragraph -->
-<p><a href="mailto:riteshag@seas.upenn.edu">riteshag@seas.upenn.edu</a></p>
+<p><a href="mailto:riteshag@engineering.upenn.edu">riteshag@engineering.upenn.edu</a></p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph -->
 <p>Department of Materials Science and Engineering<br>University of Pennsylvania</p>

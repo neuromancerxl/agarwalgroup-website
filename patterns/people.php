@@ -40,7 +40,13 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- /wp:heading -->
 <!-- wp:group {"className":"person","layout":{"type":"default"}} -->
 <div class="wp-block-group person">
-<?php echo agarwal_starter_image( 'ritesh.webp', 'Ritesh Agarwal beside a microscope in his laboratory', '<a href="https://www.engineering.upenn.edu/stories/breakthrough-in-energy-efficient-avalanche-based-amorphization-could-revolutionize-data-storage/" target="_blank" rel="noopener">Photo: Penn Engineering</a>.', '' ); ?>
+<!-- wp:group {"className":"pi-image-slot","layout":{"type":"default"}} -->
+<div class="wp-block-group pi-image-slot">
+<!-- wp:image {"className":"pi-photo","sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full pi-photo"><img alt=""/></figure>
+<!-- /wp:image -->
+</div>
+<!-- /wp:group -->
 <!-- wp:group {"layout":{"type":"default"}} -->
 <div class="wp-block-group">
 <!-- wp:heading {"level":3} -->
@@ -62,7 +68,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- wp:group {"className":"person-links","layout":{"type":"default"}} -->
 <div class="wp-block-group person-links">
 <!-- wp:paragraph -->
-<p><a href="mailto:riteshag@seas.upenn.edu">riteshag@seas.upenn.edu</a></p>
+<p><a href="mailto:riteshag@engineering.upenn.edu">riteshag@engineering.upenn.edu</a></p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph -->
 <p><a href="https://viest.upenn.edu/people/ritesh-agarwal" target="_blank" rel="noopener">Penn profile</a></p>
@@ -83,201 +89,9 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- wp:heading {"level":2,"anchor":"phd-title"} -->
 <h2 id="phd-title" class="wp-block-heading">PhD students</h2>
 <!-- /wp:heading -->
-<!-- wp:paragraph {"className":"people-note"} -->
-<p class="people-note">Six portraits and biographies remain placeholders.</p>
-<!-- /wp:paragraph -->
 <!-- wp:group {"className":"phd-grid","layout":{"type":"default"}} -->
 <div class="wp-block-group phd-grid">
-<!-- wp:group {"tagName":"article","className":"member-card","layout":{"type":"default"}} -->
-<article class="wp-block-group member-card">
-<!-- wp:group {"className":"member-heading","layout":{"type":"default"}} -->
-<div class="wp-block-group member-heading">
-<!-- wp:group {"className":"member-photo photo-placeholder","layout":{"type":"default"}} -->
-<div class="wp-block-group member-photo photo-placeholder">
-<!-- wp:paragraph -->
-<p>01</p>
-<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"layout":{"type":"default"}} -->
-<div class="wp-block-group">
-<!-- wp:heading {"level":3,"anchor":"phd-01-name"} -->
-<h3 id="phd-01-name" class="wp-block-heading">Yicong Chen</h3>
-<!-- /wp:heading -->
-<!-- wp:paragraph {"className":"member-years"} -->
-<p class="member-years">2020–present</p>
-<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"member-bio"} -->
-<p class="member-bio">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec sed odio dui, et commodo cursus magna. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper. Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Nullam quis risus eget urna mollis ornare vel eu leo. Aenean lacinia bibendum nulla sed consectetur. Sed posuere consectetur est at lobortis. Cras mattis consectetur purus sit amet fermentum. Curabitur blandit tempus porttitor. Aenean eu leo quam. Pellentesque ornare sem lacinia quam venenatis vestibulum. Etiam porta sem malesuada magna mollis euismod. Donec posuere consectetur.</p>
-<!-- /wp:paragraph -->
-</article>
-<!-- /wp:group -->
-<!-- wp:group {"tagName":"article","className":"member-card","layout":{"type":"default"}} -->
-<article class="wp-block-group member-card">
-<!-- wp:group {"className":"member-heading","layout":{"type":"default"}} -->
-<div class="wp-block-group member-heading">
-<!-- wp:group {"className":"member-photo photo-placeholder","layout":{"type":"default"}} -->
-<div class="wp-block-group member-photo photo-placeholder">
-<!-- wp:paragraph -->
-<p>02</p>
-<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"layout":{"type":"default"}} -->
-<div class="wp-block-group">
-<!-- wp:heading {"level":3,"anchor":"phd-02-name"} -->
-<h3 id="phd-02-name" class="wp-block-heading">Jia-Chen Shi</h3>
-<!-- /wp:heading -->
-<!-- wp:paragraph {"className":"member-years"} -->
-<p class="member-years">2022–present</p>
-<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"member-bio"} -->
-<p class="member-bio">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec sed odio dui, et commodo cursus magna. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper. Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Nullam quis risus eget urna mollis ornare vel eu leo. Aenean lacinia bibendum nulla sed consectetur. Sed posuere consectetur est at lobortis. Cras mattis consectetur purus sit amet fermentum. Curabitur blandit tempus porttitor. Aenean eu leo quam. Pellentesque ornare sem lacinia quam venenatis vestibulum. Etiam porta sem malesuada magna mollis euismod. Donec posuere consectetur.</p>
-<!-- /wp:paragraph -->
-</article>
-<!-- /wp:group -->
-<!-- wp:group {"tagName":"article","className":"member-card","layout":{"type":"default"}} -->
-<article class="wp-block-group member-card">
-<!-- wp:group {"className":"member-heading","layout":{"type":"default"}} -->
-<div class="wp-block-group member-heading">
-<!-- wp:group {"className":"member-photo photo-placeholder","layout":{"type":"default"}} -->
-<div class="wp-block-group member-photo photo-placeholder">
-<!-- wp:paragraph -->
-<p>03</p>
-<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"layout":{"type":"default"}} -->
-<div class="wp-block-group">
-<!-- wp:heading {"level":3,"anchor":"phd-03-name"} -->
-<h3 id="phd-03-name" class="wp-block-heading">Vivek Sah</h3>
-<!-- /wp:heading -->
-<!-- wp:paragraph {"className":"member-years"} -->
-<p class="member-years">2024–present</p>
-<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"member-bio"} -->
-<p class="member-bio">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec sed odio dui, et commodo cursus magna. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper. Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Nullam quis risus eget urna mollis ornare vel eu leo. Aenean lacinia bibendum nulla sed consectetur. Sed posuere consectetur est at lobortis. Cras mattis consectetur purus sit amet fermentum. Curabitur blandit tempus porttitor. Aenean eu leo quam. Pellentesque ornare sem lacinia quam venenatis vestibulum. Etiam porta sem malesuada magna mollis euismod. Donec posuere consectetur.</p>
-<!-- /wp:paragraph -->
-</article>
-<!-- /wp:group -->
-<!-- wp:group {"tagName":"article","className":"member-card","layout":{"type":"default"}} -->
-<article class="wp-block-group member-card">
-<!-- wp:group {"className":"member-heading","layout":{"type":"default"}} -->
-<div class="wp-block-group member-heading">
-<!-- wp:group {"className":"member-photo photo-placeholder","layout":{"type":"default"}} -->
-<div class="wp-block-group member-photo photo-placeholder">
-<!-- wp:paragraph -->
-<p>04</p>
-<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"layout":{"type":"default"}} -->
-<div class="wp-block-group">
-<!-- wp:heading {"level":3,"anchor":"phd-04-name"} -->
-<h3 id="phd-04-name" class="wp-block-heading">Dun Wang</h3>
-<!-- /wp:heading -->
-<!-- wp:paragraph {"className":"member-years"} -->
-<p class="member-years">2024–present</p>
-<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"member-bio"} -->
-<p class="member-bio">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec sed odio dui, et commodo cursus magna. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper. Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Nullam quis risus eget urna mollis ornare vel eu leo. Aenean lacinia bibendum nulla sed consectetur. Sed posuere consectetur est at lobortis. Cras mattis consectetur purus sit amet fermentum. Curabitur blandit tempus porttitor. Aenean eu leo quam. Pellentesque ornare sem lacinia quam venenatis vestibulum. Etiam porta sem malesuada magna mollis euismod. Donec posuere consectetur.</p>
-<!-- /wp:paragraph -->
-</article>
-<!-- /wp:group -->
-<!-- wp:group {"tagName":"article","className":"member-card","layout":{"type":"default"}} -->
-<article class="wp-block-group member-card">
-<!-- wp:group {"className":"member-heading","layout":{"type":"default"}} -->
-<div class="wp-block-group member-heading">
-<!-- wp:group {"className":"member-photo photo-placeholder","layout":{"type":"default"}} -->
-<div class="wp-block-group member-photo photo-placeholder">
-<!-- wp:paragraph -->
-<p>05</p>
-<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"layout":{"type":"default"}} -->
-<div class="wp-block-group">
-<!-- wp:heading {"level":3,"anchor":"phd-05-name"} -->
-<h3 id="phd-05-name" class="wp-block-heading">Himanshu Tongale</h3>
-<!-- /wp:heading -->
-<!-- wp:paragraph {"className":"member-years"} -->
-<p class="member-years">2024–present</p>
-<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"member-bio"} -->
-<p class="member-bio">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec sed odio dui, et commodo cursus magna. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper. Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Nullam quis risus eget urna mollis ornare vel eu leo. Aenean lacinia bibendum nulla sed consectetur. Sed posuere consectetur est at lobortis. Cras mattis consectetur purus sit amet fermentum. Curabitur blandit tempus porttitor. Aenean eu leo quam. Pellentesque ornare sem lacinia quam venenatis vestibulum. Etiam porta sem malesuada magna mollis euismod. Donec posuere consectetur.</p>
-<!-- /wp:paragraph -->
-</article>
-<!-- /wp:group -->
-<!-- wp:group {"tagName":"article","className":"member-card","layout":{"type":"default"}} -->
-<article class="wp-block-group member-card">
-<!-- wp:group {"className":"member-heading","layout":{"type":"default"}} -->
-<div class="wp-block-group member-heading">
-<!-- wp:group {"className":"member-photo photo-placeholder","layout":{"type":"default"}} -->
-<div class="wp-block-group member-photo photo-placeholder">
-<!-- wp:paragraph -->
-<p>06</p>
-<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"layout":{"type":"default"}} -->
-<div class="wp-block-group">
-<!-- wp:heading {"level":3,"anchor":"phd-06-name"} -->
-<h3 id="phd-06-name" class="wp-block-heading">Senin AA Paramban</h3>
-<!-- /wp:heading -->
-<!-- wp:paragraph {"className":"member-years"} -->
-<p class="member-years">2025–present</p>
-<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"member-bio"} -->
-<p class="member-bio">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec sed odio dui, et commodo cursus magna. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper. Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Nullam quis risus eget urna mollis ornare vel eu leo. Aenean lacinia bibendum nulla sed consectetur. Sed posuere consectetur est at lobortis. Cras mattis consectetur purus sit amet fermentum. Curabitur blandit tempus porttitor. Aenean eu leo quam. Pellentesque ornare sem lacinia quam venenatis vestibulum. Etiam porta sem malesuada magna mollis euismod. Donec posuere consectetur.</p>
-<!-- /wp:paragraph -->
-</article>
-<!-- /wp:group -->
-<!-- wp:group {"tagName":"article","className":"member-card","layout":{"type":"default"}} -->
-<article class="wp-block-group member-card">
-<!-- wp:group {"className":"member-heading","layout":{"type":"default"}} -->
-<div class="wp-block-group member-heading">
-<?php echo agarwal_starter_image( 'saidutt.jpg', 'Sai Dutt Kotrakona', '', 'member-photo' ); ?>
-<!-- wp:group {"layout":{"type":"default"}} -->
-<div class="wp-block-group">
-<!-- wp:heading {"level":3,"anchor":"phd-07-name"} -->
-<h3 id="phd-07-name" class="wp-block-heading">Sai Dutt Kotrakona</h3>
-<!-- /wp:heading -->
-<!-- wp:paragraph {"className":"member-years"} -->
-<p class="member-years">2026–present</p>
-<!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"member-bio"} -->
-<p class="member-bio">I received my M.Sc. in Nanoscience from the University of Groningen and my B.Tech. in Metallurgical Engineering from IIT (BHU), Varanasi. Previously, I worked on ferroelectric hafnia thin films & devices at IISc Bangalore. During my master’s research with Prof. Beatriz Noheda, I studied pulse-driven resistive dynamics in samarium nickelate thin films for neuromorphic applications through experimental and modeling means. My research interests include the growth and characterization of low-dimensional functional materials, particularly how crystal structure and phase transitions influence their electronic and optical properties. Outside the lab, I enjoy reading science fiction and history.</p>
-<!-- /wp:paragraph -->
-</article>
-<!-- /wp:group -->
+<!-- wp:agarwal/person /-->
 </div>
 <!-- /wp:group -->
 </section>
@@ -287,12 +101,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- wp:heading {"level":2,"anchor":"alumni-title"} -->
 <h2 id="alumni-title" class="wp-block-heading">Alumni</h2>
 <!-- /wp:heading -->
-<!-- wp:paragraph {"className":"people-note"} -->
-<p class="people-note">Placeholder entries pending the approved alumni list.</p>
-<!-- /wp:paragraph -->
-<!-- wp:table {"hasFixedLayout":false,"className":"alumni-table-wrap"} -->
-<figure class="wp-block-table alumni-table-wrap"><table><thead><tr><th>Name</th><th>Graduation year</th><th>Present position</th></tr></thead><tbody><tr><td>Alumni name 01</td><td>YYYY</td><td>Position and institution to be added</td></tr><tr><td>Alumni name 02</td><td>YYYY</td><td>Position and institution to be added</td></tr><tr><td>Alumni name 03</td><td>YYYY</td><td>Position and institution to be added</td></tr></tbody></table></figure>
-<!-- /wp:table -->
+<!-- wp:agarwal/alumni /-->
 </section>
 <!-- /wp:group -->
 </div>

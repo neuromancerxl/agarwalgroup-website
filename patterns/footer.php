@@ -11,9 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <div class="wp-block-group site-footer">
 <!-- wp:group {"className":"wrap footer-inner","layout":{"type":"default"}} -->
 <div class="wp-block-group wrap footer-inner">
-<?php echo agarwal_starter_image( 'penn-engineering.png', 'Penn Engineering', '', '', 'https://www.seas.upenn.edu/' ); ?>
+<?php echo agarwal_theme_logo(); ?>
 <!-- wp:paragraph -->
-<p><a href="mailto:riteshag@seas.upenn.edu">riteshag@seas.upenn.edu</a></p>
+<p><a href="mailto:riteshag@engineering.upenn.edu">riteshag@engineering.upenn.edu</a></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->

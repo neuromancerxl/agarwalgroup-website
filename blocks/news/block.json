@@ -1,0 +1,26 @@
+{
+  "apiVersion": 3,
+  "version": "2.0.0",
+  "category": "widgets",
+  "textdomain": "agarwal-group",
+  "supports": {
+    "html": false
+  },
+  "editorScript": "agarwal-editor",
+  "name": "agarwal/news",
+  "title": "News records",
+  "icon": "megaphone",
+  "attributes": {
+    "mode": {
+      "type": "string",
+      "default": "catalog"
+    },
+    "newsIds": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "integer"
+      }
+    }
+  }
+}

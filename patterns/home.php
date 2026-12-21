@@ -30,13 +30,11 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- /wp:group -->
 <!-- wp:group {"className":"slideshow","layout":{"type":"default"}} -->
 <div class="wp-block-group slideshow">
-<!-- wp:gallery {"linkTo":"none","sizeSlug":"full","className":"is-style-agarwal-slideshow"} -->
-<figure class="wp-block-gallery has-nested-images columns-default is-cropped is-style-agarwal-slideshow">
-<?php echo agarwal_starter_image( 'quantum.webp', 'MoTe2 structures and photocurrent plots from a quantum geometry preprint', '<strong>Quantum geometry in MoTe₂.</strong> Fig. 1, Chen et al., <a href="https://arxiv.org/html/2609.38102v1" target="_blank" rel="noopener">arXiv preprint, 2026</a>.', 'slide quantum-slide' ); ?>
-<?php echo agarwal_starter_image( 'structured-light.webp', 'Five optical vortex modes labeled from plus two to minus two', '<strong>Structured light.</strong> Optical vortex modes from <a href="https://www.engineering.upenn.edu/stories/penn-engineers-develop-first-tunable-chip-based-vortex-microlaser-and-detector-encode-e490e7983997/" target="_blank" rel="noopener">Penn Engineering, 2020</a>.', 'slide photonics-slide' ); ?>
-<?php echo agarwal_starter_image( 'phase.webp', 'Illustration of electrically driven amorphization in indium selenide', '<strong>Phase-change materials.</strong> Illustration by Akanksha Jain, <a href="https://www.engineering.upenn.edu/stories/breakthrough-in-energy-efficient-avalanche-based-amorphization-could-revolutionize-data-storage/" target="_blank" rel="noopener">Penn Engineering, 2024</a>.', 'slide phase-slide' ); ?>
-</figure>
-<!-- /wp:gallery -->
+<!-- wp:agarwal/slideshow -->
+<!-- wp:agarwal/media {"placement":"home","topic":"quantum"} /-->
+<!-- wp:agarwal/media {"placement":"home","topic":"photonics"} /-->
+<!-- wp:agarwal/media {"placement":"home","topic":"phase"} /-->
+<!-- /wp:agarwal/slideshow -->
 </div>
 <!-- /wp:group -->
 </section>
@@ -59,11 +57,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- /wp:group -->
 <!-- wp:group {"className":"home-papers","layout":{"type":"default"}} -->
 <div class="wp-block-group home-papers">
-<!-- wp:agarwal/paper {"paperId":"chen2026photogalvanic","compact":false} /-->
-<!-- wp:agarwal/paper {"paperId":"wang2026flatbands","compact":false} /-->
-<!-- wp:agarwal/paper {"paperId":"khandelwal2025chiralresponse","compact":false} /-->
-<!-- wp:agarwal/paper {"paperId":"modi2024amorphization","compact":false} /-->
-<!-- wp:agarwal/paper {"paperId":"ji2024optotwistronic","compact":false} /-->
+<!-- wp:agarwal/paper-list {"paperIds":[],"compact":false} /-->
 </div>
 <!-- /wp:group -->
 </section>
@@ -80,19 +74,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
-<!-- wp:query {"queryId":1,"query":{"perPage":2,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false,"taxQuery":{"category":[<?php $news_category = get_category_by_slug( 'news' ); echo $news_category ? (int) $news_category->term_id : PHP_INT_MAX; ?>]}},"className":"agarwal-news-query"} -->
-<div class="wp-block-query agarwal-news-query">
-<!-- wp:post-template -->
-<!-- wp:post-date {"format":"d M Y"} /-->
-<!-- wp:post-title {"level":3,"isLink":true} /-->
-<!-- /wp:post-template -->
-<!-- wp:query-no-results -->
-<!-- wp:paragraph -->
-<p>News updates will appear here.</p>
-<!-- /wp:paragraph -->
-<!-- /wp:query-no-results -->
-</div>
-<!-- /wp:query -->
+<!-- wp:agarwal/news {"mode":"selected","newsIds":[]} /-->
 </section>
 <!-- /wp:group -->
 </div>

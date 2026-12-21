@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- /wp:group -->
 <!-- wp:navigation {"overlayMenu":"mobile","className":"main-nav","layout":{"type":"flex","justifyContent":"right"}} -->
 <?php foreach ( agarwal_starter_pages() as $slug => $label ) : ?>
-<!-- wp:navigation-link {"label":"<?php echo esc_attr( 'home' === $slug ? 'HOME' : $label ); ?>","url":"<?php echo esc_url( 'home' === $slug ? home_url( '/' ) : agarwal_page_url( $slug ) ); ?>","className":"<?php echo 'home' === $slug ? 'home-link' : ''; ?>","kind":"custom"} /-->
+<!-- wp:navigation-link {"label":"<?php echo esc_attr( $label ); ?>","url":"<?php echo esc_url( 'home' === $slug ? home_url( '/' ) : agarwal_page_url( $slug ) ); ?>","className":"<?php echo 'home' === $slug ? 'home-link' : ''; ?>","kind":"custom"} /-->
 <?php endforeach; ?>
 <!-- /wp:navigation -->
 </div>

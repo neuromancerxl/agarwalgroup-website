@@ -57,11 +57,11 @@
       playback.setAttribute("aria-label", paused ? "Play automatic slideshow" : "Pause automatic slideshow");
       playback.setAttribute("aria-pressed", String(paused));
       if (!paused && !hovered && !container.contains(document.activeElement) && !document.hidden) {
-        timer = setInterval(function () { show(current + 1); }, 5000);
+        timer = setInterval(function () { show(current + 1); }, 4000);
       }
     }
 
-    container.addEventListener("mouseenter", function () { hovered = true; schedule(); });
+    container.addEventListener("mouseenter", function () { hovered = window.matchMedia("(hover: hover) and (pointer: fine)").matches; schedule(); });
     container.addEventListener("mouseleave", function () { hovered = false; schedule(); });
     container.addEventListener("focusin", schedule);
     container.addEventListener("focusout", function () { setTimeout(schedule, 0); });
@@ -71,8 +71,61 @@
     schedule();
   });
 
+  document.querySelectorAll(".site-header .main-nav").forEach(function (navigation, index) {
+    const header = navigation.closest(".header-inner");
+    if (!header || !navigation.querySelector("a")) return;
+    const mobileView = window.matchMedia("(max-width: 760px)");
+    const toggle = document.createElement("button");
+    let expanded = false;
+    navigation.id = navigation.id || "agarwal-main-navigation-" + (index + 1);
+    toggle.type = "button";
+    toggle.className = "navigation-toggle";
+    toggle.setAttribute("aria-controls", navigation.id);
+    toggle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path class="navigation-open-icon" d="M3 6h18M3 12h18M3 18h18"/><path class="navigation-close-icon" d="m5 5 14 14M19 5 5 19"/></svg>';
+    navigation.before(toggle);
+    header.classList.add("has-expandable-navigation");
+
+    function setMenuOpen(open) {
+      expanded = mobileView.matches && open;
+      toggle.hidden = !mobileView.matches;
+      navigation.hidden = mobileView.matches && !expanded;
+      toggle.setAttribute("aria-expanded", String(expanded));
+      toggle.setAttribute("aria-label", expanded ? "Close navigation menu" : "Open navigation menu");
+    }
+
+    toggle.addEventListener("click", function () { setMenuOpen(!expanded); });
+    header.addEventListener("keydown", function (event) {
+      if (expanded && event.key === "Escape") {
+        setMenuOpen(false);
+        toggle.focus();
+      }
+    });
+    navigation.addEventListener("click", function (event) {
+      if (expanded && event.target.closest("a") && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        setMenuOpen(false);
+        toggle.focus();
+      }
+    });
+    document.addEventListener("click", function (event) {
+      if (expanded && !header.contains(event.target)) setMenuOpen(false);
+    });
+    document.addEventListener("focusin", function (event) {
+      if (expanded && !header.contains(event.target)) setMenuOpen(false);
+    });
+    mobileView.addEventListener("change", function () {
+      const focusInMenu = navigation.contains(document.activeElement);
+      const focusOnToggle = document.activeElement === toggle;
+      setMenuOpen(false);
+      if (mobileView.matches && focusInMenu) toggle.focus();
+      else if (!mobileView.matches && focusOnToggle) navigation.querySelector("a").focus();
+    });
+    setMenuOpen(false);
+  });
+
   const menus = Array.from(document.querySelectorAll(".research-nav, .people-nav"));
   let scrollPending = false;
+  let pendingSection = null;
+  let sectionScrollTimer;
   function updateSectionNavigation() {
     scrollPending = false;
     const readingLine = Math.min(200, window.innerHeight / 3);
@@ -87,6 +140,8 @@
         if (section.getBoundingClientRect().top <= readingLine) current = section;
       });
       if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) current = sections[sections.length - 1];
+      // Keep the tapped destination selected while smooth scrolling passes other sections.
+      if (pendingSection && sections.includes(pendingSection)) current = pendingSection;
       links.forEach(function (link) {
         const active = link.hash === "#" + current.id;
         link.classList.toggle("active", active);
@@ -96,10 +151,39 @@
     });
   }
   if (menus.length) {
+    function finishSectionScroll() {
+      clearTimeout(sectionScrollTimer);
+      pendingSection = null;
+      updateSectionNavigation();
+    }
+    menus.forEach(function (menu) {
+      menu.addEventListener("click", function (event) {
+        const link = event.target.closest('a[href^="#"]');
+        if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        pendingSection = document.getElementById(link.hash.slice(1));
+        if (!pendingSection) return;
+        updateSectionNavigation();
+        clearTimeout(sectionScrollTimer);
+        // Also release the selection if the link needs no scrolling.
+        sectionScrollTimer = setTimeout(finishSectionScroll, 900);
+      });
+    });
     window.addEventListener("scroll", function () {
       if (!scrollPending) { scrollPending = true; requestAnimationFrame(updateSectionNavigation); }
+      if (pendingSection) {
+        clearTimeout(sectionScrollTimer);
+        sectionScrollTimer = setTimeout(finishSectionScroll, 160);
+      }
     }, { passive: true });
+    window.addEventListener("scrollend", finishSectionScroll);
+    window.addEventListener("touchstart", finishSectionScroll, { passive: true });
+    window.addEventListener("wheel", finishSectionScroll, { passive: true });
+    window.addEventListener("keydown", function (event) {
+      if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key)) finishSectionScroll();
+    });
     window.addEventListener("resize", updateSectionNavigation);
+    window.addEventListener("pageshow", finishSectionScroll);
+    window.addEventListener("load", updateSectionNavigation);
     updateSectionNavigation();
   }
 
@@ -113,5 +197,6 @@
     const active = destination.origin === currentUrl.origin && pageIdentity(destination) === pageIdentity(currentUrl);
     link.classList.toggle("active", active);
     if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   });
 })();

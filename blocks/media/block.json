@@ -1,0 +1,27 @@
+{
+  "apiVersion": 3,
+  "version": "2.0.0",
+  "category": "widgets",
+  "textdomain": "agarwal-group",
+  "supports": {
+    "html": false
+  },
+  "editorScript": "agarwal-editor",
+  "name": "agarwal/media",
+  "title": "Media Card",
+  "icon": "format-image",
+  "attributes": {
+    "mediaId": {
+      "type": "string",
+      "default": ""
+    },
+    "placement": {
+      "type": "string",
+      "default": "research"
+    },
+    "topic": {
+      "type": "string",
+      "default": ""
+    }
+  }
+}

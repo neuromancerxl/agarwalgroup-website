@@ -43,7 +43,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- /wp:heading -->
 <!-- wp:group {"className":"research-description","layout":{"type":"default"}} -->
 <div class="wp-block-group research-description">
-<?php echo agarwal_starter_image( 'quantum.webp', 'MoTe2 structures and photocurrent plots', 'MoTe₂ structures and photocurrent measurements. Fig. 1, Chen et al., <a href="https://arxiv.org/html/2609.38102v1" target="_blank" rel="noopener">2026 preprint</a>.', 'research-figure' ); ?>
+<!-- wp:agarwal/media {"placement":"research","topic":"quantum"} /-->
 <!-- wp:paragraph -->
 <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec sed odio dui, et commodo cursus magna. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper. Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Nullam quis risus eget urna mollis ornare vel eu leo. Aenean lacinia bibendum nulla sed consectetur. Sed posuere consectetur est at lobortis. Cras mattis consectetur purus sit amet fermentum.</p>
 <!-- /wp:paragraph -->
@@ -57,9 +57,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- /wp:heading -->
 <!-- wp:group {"className":"research-papers","layout":{"type":"default"}} -->
 <div class="wp-block-group research-papers">
-<!-- wp:agarwal/paper {"paperId":"chen2026photogalvanic","compact":true} /-->
-<!-- wp:agarwal/paper {"paperId":"shi2026quantummetric","compact":true} /-->
-<!-- wp:agarwal/paper {"paperId":"khandelwal2025chiralresponse","compact":true} /-->
+<!-- wp:agarwal/paper-list {"compact":true,"paperIds":[]} /-->
 </div>
 <!-- /wp:group -->
 </section>
@@ -71,7 +69,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- /wp:heading -->
 <!-- wp:group {"className":"research-description","layout":{"type":"default"}} -->
 <div class="wp-block-group research-description">
-<?php echo agarwal_starter_image( 'structured-light.webp', 'Illustration of five optical vortex modes', 'Optical vortex modes. <a href="https://www.engineering.upenn.edu/stories/penn-engineers-develop-first-tunable-chip-based-vortex-microlaser-and-detector-encode-e490e7983997/" target="_blank" rel="noopener">Penn Engineering, 2020</a>.', 'research-figure' ); ?>
+<!-- wp:agarwal/media {"placement":"research","topic":"photonics"} /-->
 <!-- wp:paragraph -->
 <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec sed odio dui, et commodo cursus magna. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper. Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Nullam quis risus eget urna mollis ornare vel eu leo. Aenean lacinia bibendum nulla sed consectetur. Sed posuere consectetur est at lobortis. Cras mattis consectetur purus sit amet fermentum.</p>
 <!-- /wp:paragraph -->
@@ -85,9 +83,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- /wp:heading -->
 <!-- wp:group {"className":"research-papers","layout":{"type":"default"}} -->
 <div class="wp-block-group research-papers">
-<!-- wp:agarwal/paper {"paperId":"wang2026flatbands","compact":true} /-->
-<!-- wp:agarwal/paper {"paperId":"zhang2022microlaser","compact":true} /-->
-<!-- wp:agarwal/paper {"paperId":"ji2020orbitalangularmomentum","compact":true} /-->
+<!-- wp:agarwal/paper-list {"compact":true,"paperIds":[]} /-->
 </div>
 <!-- /wp:group -->
 </section>
@@ -99,7 +95,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- /wp:heading -->
 <!-- wp:group {"className":"research-description","layout":{"type":"default"}} -->
 <div class="wp-block-group research-description">
-<?php echo agarwal_starter_image( 'phase.webp', 'Illustration of electrically driven amorphization in indium selenide', 'Phase-change illustration by Akanksha Jain, <a href="https://www.engineering.upenn.edu/stories/breakthrough-in-energy-efficient-avalanche-based-amorphization-could-revolutionize-data-storage/" target="_blank" rel="noopener">Penn Engineering, 2024</a>.', 'research-figure phase-research-image' ); ?>
+<!-- wp:agarwal/media {"placement":"research","topic":"phase"} /-->
 <!-- wp:paragraph -->
 <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec sed odio dui, et commodo cursus magna. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper. Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Nullam quis risus eget urna mollis ornare vel eu leo. Aenean lacinia bibendum nulla sed consectetur. Sed posuere consectetur est at lobortis. Cras mattis consectetur purus sit amet fermentum.</p>
 <!-- /wp:paragraph -->
@@ -113,8 +109,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <!-- /wp:heading -->
 <!-- wp:group {"className":"research-papers","layout":{"type":"default"}} -->
 <div class="wp-block-group research-papers">
-<!-- wp:agarwal/paper {"paperId":"modi2024amorphization","compact":true} /-->
-<!-- wp:agarwal/paper {"paperId":"phasechange2011nanowires","compact":true} /-->
+<!-- wp:agarwal/paper-list {"compact":true,"paperIds":[]} /-->
 </div>
 <!-- /wp:group -->
 </section>
