@@ -1,5 +1,7 @@
 (() => {
   "use strict";
+  if (window.agarwalSiteInitialized) return;
+  window.agarwalSiteInitialized = true;
 
   // The editor uses an ordinary Gallery. Playback is a frontend enhancement only.
   document.querySelectorAll(".is-style-agarwal-slideshow").forEach(function (gallery) {
@@ -71,9 +73,11 @@
     schedule();
   });
 
-  document.querySelectorAll(".site-header .main-nav").forEach(function (navigation, index) {
+  document.querySelectorAll(".site-header nav.main-nav").forEach(function (navigation, index) {
+    if (navigation.parentElement.closest(".main-nav") || navigation.dataset.agarwalNavigation) return;
     const header = navigation.closest(".header-inner");
     if (!header || !navigation.querySelector("a")) return;
+    navigation.dataset.agarwalNavigation = "true";
     const mobileView = window.matchMedia("(max-width: 760px)");
     const toggle = document.createElement("button");
     let expanded = false;
@@ -128,8 +132,10 @@
   let sectionScrollTimer;
   function updateSectionNavigation() {
     scrollPending = false;
-    const readingLine = Math.min(200, window.innerHeight / 3);
     menus.forEach(function (menu) {
+      const menuStyle = getComputedStyle(menu);
+      const barBottom = window.matchMedia("(max-width: 960px)").matches ? (parseFloat(menuStyle.top) || 0) + menu.getBoundingClientRect().height + 16 : 0;
+      const readingLine = Math.max(Math.min(200, window.innerHeight / 3), barBottom);
       const links = Array.from(menu.querySelectorAll('a[href^="#"]'));
       const sections = links.map(function (link) {
         return document.getElementById(link.hash.slice(1));
@@ -144,9 +150,17 @@
       if (pendingSection && sections.includes(pendingSection)) current = pendingSection;
       links.forEach(function (link) {
         const active = link.hash === "#" + current.id;
+        const becameActive = active && !link.classList.contains("active");
         link.classList.toggle("active", active);
         if (active) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
+        if (becameActive && menu.scrollWidth > menu.clientWidth) {
+          const bar = menu.getBoundingClientRect();
+          const item = link.getBoundingClientRect();
+          if (item.left < bar.left || item.right > bar.right) {
+            menu.scrollLeft += item.left - bar.left - Math.max(0, (bar.width - item.width) / 2);
+          }
+        }
       });
     });
   }

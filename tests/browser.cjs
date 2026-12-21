@@ -128,6 +128,10 @@ function check(value, message) { if (!value) throw new Error(message); checks++;
   const editorShot = await call("Page.captureScreenshot", { format: "png" });
   fs.writeFileSync(path.join(root, "home-editor.png"), Buffer.from(editorShot.data, "base64"));
   await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+  // Playback intentionally pauses for a hidden tab or hovered figure. Start the timing
+  // check in a visible tab with the pointer outside the slideshow.
+  await call("Page.bringToFront");
+  await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 0, y: 0 });
   await go(pages.home.url);
   const first = await evaluate(`document.querySelector('.slide-controls > span').textContent`);
   await delay(4300);

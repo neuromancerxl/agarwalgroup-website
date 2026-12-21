@@ -5,6 +5,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Search plain text consistently, including pasted chemical subscripts and dash variants. */
+function agarwal_publication_search_text( $value ) {
+	$text = html_entity_decode( wp_strip_all_tags( (string) $value ), ENT_QUOTES, 'UTF-8' );
+	$text = strtr( $text, array( '‐' => '-', '‑' => '-', '‒' => '-', '–' => '-', '—' => '-', '−' => '-', '₀' => '0', '₁' => '1', '₂' => '2', '₃' => '3', '₄' => '4', '₅' => '5', '₆' => '6', '₇' => '7', '₈' => '8', '₉' => '9', '⁰' => '0', '¹' => '1', '²' => '2', '³' => '3', '⁴' => '4', '⁵' => '5', '⁶' => '6', '⁷' => '7', '⁸' => '8', '⁹' => '9' ) );
+	$text = preg_replace( '/\s*-\s*/u', '-', $text );
+	$text = trim( preg_replace( '/\s+/u', ' ', $text ) );
+	return function_exists( 'mb_strtolower' ) ? mb_strtolower( $text, 'UTF-8' ) : strtolower( $text );
+}
+
 /** Full dates sort within a year; undated historical papers follow dated papers in that year. */
 function agarwal_publication_catalog() {
  $topics = array(
@@ -37,6 +46,11 @@ function agarwal_publication_catalog() {
  usort( $papers, function ( $a, $b ) {
   return ( $b['year'] <=> $a['year'] ) ?: strcmp( $b['date'], $a['date'] ) ?: ( (int) $b['id'] <=> (int) $a['id'] );
  } );
+ foreach ( $papers as &$paper ) {
+  $paper['authorText'] = agarwal_paper_authors( $paper );
+  $paper['searchText'] = agarwal_publication_search_text( implode( ' ', array_merge( array( get_the_title( (int) $paper['id'] ), $paper['titleText'], $paper['journal'], $paper['year'], $paper['status'], $paper['authorText'] ), $paper['authors'] ) ) );
+ }
+ unset( $paper );
  return array( 'schemaVersion' => 1, 'papers' => $papers, 'topics' => $topics );
 }
 
@@ -59,16 +73,22 @@ function agarwal_author_initials( $name ) {
 	return $initials ? implode( ' ', $initials ) . ' ' . $surname : $surname;
 }
 
+function agarwal_is_group_author( $name ) {
+	$key = strtolower( preg_replace( '/[\s.,]+/u', '', trim( $name ) ) );
+	return in_array( $key, array( 'riteshagarwal', 'ragarwal', 'agarwalritesh', 'agarwalr' ), true );
+}
+
 function agarwal_paper_authors( $paper ) {
 	if ( empty( $paper['authors'] ) ) {
 		return $paper['authorNote'] ?? '';
 	}
-	$others = array_values( array_filter( $paper['authors'], function ( $name ) { return 'Ritesh Agarwal' !== $name; } ) );
-	$names = implode( ', ', array_map( 'agarwal_author_initials', array_slice( $others, 0, 3 ) ) );
-	if ( $names && ( count( $others ) > 3 || ! empty( $paper['authorsIncomplete'] ) ) ) {
+	$others = array_values( array_filter( $paper['authors'], function ( $name ) { return ! agarwal_is_group_author( $name ); } ) );
+	$abbreviate = count( $others ) >= 3 || ! empty( $paper['authorsIncomplete'] );
+	$names = implode( ', ', array_map( 'agarwal_author_initials', $abbreviate ? array_slice( $others, 0, 1 ) : $others ) );
+	if ( $names && $abbreviate ) {
 		$names .= ' et al.';
 	}
-	if ( in_array( 'Ritesh Agarwal', $paper['authors'], true ) ) {
+	if ( count( $others ) !== count( $paper['authors'] ) ) {
 		$names .= ( $names ? ' · ' : '' ) . 'R. Agarwal';
 	}
 	return $names;
@@ -141,10 +161,10 @@ function agarwal_render_publications_block() {
 	$topic_ids = array_column( $catalog['topics'], 'id' );
 	if ( ! in_array( $topic, $topic_ids, true ) ) { $topic = 'all'; }
 	$papers = array_values( array_filter( $catalog['papers'], function ( $paper ) use ( $search, $topic, $year ) {
-		$haystack = implode( ' ', array_merge( array( $paper['titleText'], $paper['journal'], $paper['year'], $paper['status'], agarwal_paper_authors( $paper ) ), $paper['authors'] ) );
+		$haystack = $paper['searchText'];
 		return ( 'all' === $topic || in_array( $topic, $paper['topics'], true ) ) &&
 			( 'all' === $year || (string) $paper['year'] === $year ) &&
-			( '' === $search || false !== stripos( $haystack, $search ) );
+			( '' === $search || false !== strpos( $haystack, agarwal_publication_search_text( $search ) ) );
 	} ) );
 	$order = array_flip( array_column( $catalog['papers'], 'id' ) );
 	usort( $papers, function ( $a, $b ) use ( $order ) {

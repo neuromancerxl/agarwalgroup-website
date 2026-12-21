@@ -1,7 +1,7 @@
 /*
 Theme Name: Agarwal Group
 Description: Editable research group website for the University of Pennsylvania.
-Version: 2.0.0
+Version: 2.0.1
 Requires at least: 6.6
 Requires PHP: 7.4
 Text Domain: agarwal-group
@@ -293,7 +293,6 @@ figcaption { margin-top: 9px; color: var(--muted); font-size: 12px; line-height:
 .research-image-frame img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .phase-research-image { --research-image-background: #1f1820; }
 .paper-link { display: block; padding: 10px 0; border-top: 1px solid var(--line); text-decoration: none; line-height: 1.4; }
-.paper-link:hover { text-decoration: underline; }
 .paper-link span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
 
 .publication-topics {
@@ -408,8 +407,21 @@ figcaption { margin-top: 9px; color: var(--muted); font-size: 12px; line-height:
 
 @media (max-width: 960px) {
   .research-layout, .people-layout { grid-template-columns: 1fr; gap: 28px; padding-top: 28px; }
-  .research-nav, .people-nav { position: static; display: flex; flex-wrap: wrap; }
-  .research-nav a, .people-nav a { flex: 1 1 180px; }
+  .research-nav, .people-nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0;
+    overflow-x: auto;
+    background: white;
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: thin;
+  }
+  .research-nav > p, .people-nav > p { display: flex; flex: 0 0 auto; }
+  .research-nav a, .people-nav a { border-bottom: 0; white-space: nowrap; }
+  .research-area, .people-section { scroll-margin-top: 88px; }
 }
 
 @media (max-width: 760px) {
@@ -450,7 +462,7 @@ figcaption { margin-top: 9px; color: var(--muted); font-size: 12px; line-height:
 .header-brand .site-name { margin: 0; }
 .site-name a { color: white; text-decoration: none; }
 .site-affiliation { margin: 7px 0 0; color: #ffffffcc; font-size: 10px; line-height: 1.4; }
-.main-nav .wp-block-navigation__container { gap: 8px 24px; }
+.main-nav .wp-block-navigation__container { gap: 8px 24px; margin: 0; padding: 0; border: 0; }
 .site-header .main-nav .wp-block-navigation-item__content { color: #ffffff; }
 .site-header .main-nav .wp-block-navigation-item__content.active,
 .site-header .main-nav .wp-block-navigation-item__content:hover { color: white; }
@@ -471,6 +483,17 @@ figcaption { margin-top: 9px; color: var(--muted); font-size: 12px; line-height:
 .navigation-toggle .navigation-close-icon,
 .navigation-toggle[aria-expanded="true"] .navigation-open-icon { display: none; }
 .navigation-toggle[aria-expanded="true"] .navigation-close-icon { display: block; }
+/* The disclosure owns the controls; saved native Navigation overlays must not nest a second menu. */
+.has-expandable-navigation .main-nav .wp-block-navigation__responsive-container-open,
+.has-expandable-navigation .main-nav .wp-block-navigation__responsive-container-close { display: none !important; }
+.has-expandable-navigation .main-nav .wp-block-navigation__responsive-container {
+  display: block !important;
+  position: static;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+.has-expandable-navigation .main-nav .wp-block-navigation__responsive-container-content { padding: 0; }
 @media (max-width: 760px) {
   .header-inner.has-expandable-navigation {
     display: grid;
@@ -480,7 +503,7 @@ figcaption { margin-top: 9px; color: var(--muted); font-size: 12px; line-height:
     padding-bottom: 22px;
   }
   .has-expandable-navigation .navigation-toggle { justify-self: end; }
-  .site-header .has-expandable-navigation .main-nav {
+  .site-header .has-expandable-navigation nav.main-nav {
     grid-column: 1 / -1;
     display: block;
     margin-top: 22px;
@@ -526,7 +549,8 @@ figcaption { margin-top: 9px; color: var(--muted); font-size: 12px; line-height:
 .wp-block-agarwal-paper:not(:last-child) .paper-row { border-bottom: 0; }
 .paper-row h3 { font-family: "Manrope", Arial, sans-serif; }
 .paper-link > a { color: var(--accent); text-decoration: none; }
-.paper-link:hover > a { text-decoration: underline; }
+.paper-link > a:hover { text-decoration: underline; }
+.paper-link > a:focus-visible { text-decoration: underline; outline: 2px solid var(--accent); outline-offset: 3px; }
 .research-figure > img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; border: 1px solid var(--line); background: var(--research-image-background, white); }
 .wp-block-image.member-photo { width: 100%; margin: 0; }
 .wp-block-image.member-photo img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
@@ -569,6 +593,25 @@ figcaption { margin-top: 9px; color: var(--muted); font-size: 12px; line-height:
 .wp-block-gallery.is-style-agarwal-slideshow > figure.wp-block-image[hidden] { display: none !important; }
 .admin-bar .research-nav, .admin-bar .people-nav { top: 60px; }
 .admin-bar .research-area, .admin-bar .people-section { scroll-margin-top: 60px; }
+/* Override the generic nested Group spacing reset for the PI contact row. */
+.person .person-links { margin-block-start: 24px; }
+.person .pi-description { margin-block-start: 24px; }
+/* Give PI, PhDs and Alumni the same heading rule and content spacing. */
+.people-section > h2 {
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.phd-grid > .member-card:nth-child(-n+2) { border-top: 0; padding-top: 0; }
+.people-section .alumni-table-wrap table thead { border-bottom: 0; }
+.people-section .alumni-table-wrap thead th { border-bottom: 1px solid var(--line); }
+@media (max-width: 760px) {
+  .phd-grid > .member-card:nth-child(2) { border-top: 1px solid var(--line); padding-top: 24px; }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .admin-bar .research-nav, .admin-bar .people-nav { top: 32px; }
+  .admin-bar .research-area, .admin-bar .people-section { scroll-margin-top: 120px; }
+}
 :where(a, button, input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .home-top :where(a, button):focus-visible, .site-header :where(a, button):focus-visible { outline-color: var(--pink); }
 @media (max-width: 760px) {
@@ -576,7 +619,13 @@ figcaption { margin-top: 9px; color: var(--muted); font-size: 12px; line-height:
   .main-nav { margin-top: 12px; }
   .member-heading .wp-block-image { max-width: 112px; }
   .publication-tools { flex-wrap: wrap; }
-  .admin-bar .research-area, .admin-bar .people-section { scroll-margin-top: 74px; }
+  .admin-bar .research-nav, .admin-bar .people-nav { top: 46px; }
+  .admin-bar .research-area, .admin-bar .people-section { scroll-margin-top: 134px; }
+}
+@media (max-width: 600px) {
+  /* WordPress's toolbar scrolls out of view at these widths. */
+  .admin-bar .research-nav, .admin-bar .people-nav { top: 0; }
+  .admin-bar .research-area, .admin-bar .people-section { scroll-margin-top: 88px; }
 }
 
 /* Penn palette and Pods-backed blocks share the existing layout. */
@@ -617,6 +666,15 @@ figcaption { margin-top: 9px; color: var(--muted); font-size: 12px; line-height:
 .selected-news h3 { margin: 0; font-size: 15px; line-height: 1.65; font-weight: 600; }
 .selected-news h3 a { text-decoration: none; }
 .selected-news h3 a:hover { text-decoration: underline; }
+/* Cover saved core Query blocks as well as new Pods headline blocks. */
+.home-news .wp-block-post-title a:hover,
+.news-list .wp-block-post-title a:hover,
+.home-news article > a:hover { text-decoration-line: underline; }
+.home-news .wp-block-post-title a:focus-visible,
+.news-list .wp-block-post-title a:focus-visible,
+.home-news article > a:focus-visible,
+.selected-news h3 a:focus-visible,
+.news-list h2 a:focus-visible { text-decoration-line: underline; outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 760px) {
  .site-header .has-expandable-navigation .main-nav .wp-block-navigation-item__content { font-weight: 400; }
  .site-header .has-expandable-navigation .main-nav .wp-block-navigation-item__content[aria-current="page"] { background: var(--accent); color: white; border-left-color: white; }

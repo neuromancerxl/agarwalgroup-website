@@ -45,6 +45,13 @@ function agarwal_prepare_header_navigation( $block ) {
 }
 add_filter( 'render_block_data', 'agarwal_prepare_header_navigation' );
 
+/** Suppress obsolete editorial notes in saved layouts without rewriting page content. */
+add_filter( 'render_block_core/paragraph', function ( $content, $block ) {
+	$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '' );
+	if ( in_array( 'people-note', $classes, true ) && preg_match( '/\b(?:portraits?|biographies|photos?)\b.*\bplaceholders?\b|^\s*Placeholder entries pending the approved alumni list\.?\s*$/i', wp_strip_all_tags( $content ) ) ) { return ''; }
+	return $content;
+}, 10, 2 );
+
 /** Apply approved header wording even when WordPress has a saved header/navigation override. */
 add_filter( 'render_block_data', function ( $block ) {
 	if ( 'core/navigation-link' === $block['blockName'] && 'HOME' === ( $block['attrs']['label'] ?? '' ) ) {

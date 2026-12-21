@@ -39,19 +39,21 @@
   }
 
   function formatAuthors(paper) {
+    if (typeof paper.authorText === "string") return paper.authorText;
     if (!paper.authors.length) return paper.authorNote || "";
 
     const otherAuthors = paper.authors.filter(function(name) {
-      return name !== groupAuthor;
+      return !["riteshagarwal", "ragarwal", "agarwalritesh", "agarwalr"].includes(name.toLowerCase().replace(/[\s.,]+/gu, ""));
     });
-    let names = otherAuthors.slice(0, 3).map(abbreviateAuthor).join(", ");
-    if (names && (otherAuthors.length > 3 || paper.authorsIncomplete)) {
+    const abbreviated = otherAuthors.length >= 3 || paper.authorsIncomplete;
+    let names = (abbreviated ? otherAuthors.slice(0, 1) : otherAuthors).map(abbreviateAuthor).join(", ");
+    if (names && abbreviated) {
       names += " et al.";
     }
 
     const authorGroups = [];
     if (names) authorGroups.push(names);
-    if (paper.authors.includes(groupAuthor)) authorGroups.push(abbreviateAuthor(groupAuthor));
+    if (otherAuthors.length !== paper.authors.length) authorGroups.push(abbreviateAuthor(groupAuthor));
     return authorGroups.join(" · ");
   }
 
@@ -182,10 +184,15 @@
   }
 
   function filteredPapers() {
-    const search = paperSearch.value.trim().toLowerCase();
+    const normalizeSearch = value => value.replace(/[‐‑‒–—−]/gu, "-")
+      .replace(/[₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹]/gu, char => {
+        const sub = "₀₁₂₃₄₅₆₇₈₉".indexOf(char);
+        return String(sub >= 0 ? sub : "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(char));
+      }).replace(/\s*-\s*/gu, "-").replace(/\s+/gu, " ").trim().toLowerCase();
+    const search = normalizeSearch(paperSearch.value);
     return papers.filter(function(paper) {
-      const searchableText = [paper.titleText || paper.title, paper.journal, paper.year, paper.status, ...paper.authors,
-        formatAuthors(paper), paper.authorNote || ""].join(" ").toLowerCase();
+      const searchableText = paper.searchText || normalizeSearch([paper.titleText || paper.title, paper.journal, paper.year, paper.status, ...paper.authors,
+        formatAuthors(paper), paper.authorNote || ""].join(" "));
       const matchesText = searchableText.includes(search);
       const matchesYear = yearFilter.value === "all" || String(paper.year) === yearFilter.value;
       const matchesTopic = selectedTopic === "all" || paper.topics.includes(selectedTopic);

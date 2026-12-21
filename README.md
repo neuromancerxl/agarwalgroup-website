@@ -4,6 +4,8 @@ Version 2 connects the approved Penn design to the four existing Pods content ty
 
 Requires WordPress 6.6+, PHP 7.4+, and the existing Pods configuration. Tested configuration: Pods 3.3.9.5. See [release notes](RELEASE_NOTES.md) for the completed changes and verification results.
 
+Version **2.0.1** corrects the frontend issues reported after deployment, including duplicate menu controls, section-navigation borders/stickiness, link feedback, and publication formatting/search. It does not write Pods records or saved pages. The corrected CSS also covers saved layouts that have not yet been converted; collapsible PhD bios still belong to the Pods-connected PhD card.
+
 ## Deploy an existing site
 
 1. Back up the **WordPress database, uploads, and installed theme**, and record the currently deployed Git commit. A Git backup alone does not contain Pods records, page blocks, Site Editor customizations, or uploads.
@@ -58,7 +60,9 @@ Native Publication/News/Media Card Titles are internal labels; People uses nativ
 
 Publication date is a **separate optional Date field**; keep the existing numeric Year and its data. Use `YYYY-MM-DD` input (`yy-mm-dd` in Pods' input-format setting), allow empty values, and use **`1900:2100`** for Year Range. The user confirmed correcting the previous hyphenated range restored the control. Display uses only the year. Sorting uses full dates descending; year-only records follow dated records within the same year. Empty dates never become today. News uses its own News date rather than the date the record was entered.
 
-Enter full authors separated by **semicolons**. The existing display rule is unchanged: first up to three authors other than Ritesh, initials/surnames; more than three adds *et al.*; if entered, Ritesh appears last as **· R. Agarwal**. Exactly three other authors do not trigger *et al.* No author is inferred.
+Enter authors separated by **semicolons**, preferably using full names. With **three or more authors other than Ritesh**, display only the first other author's initials/surname followed by **et al. · R. Agarwal**. With one or two other authors, retain their initials/surnames before the final Ritesh credit. Recognized entries include `Ritesh Agarwal`, `R. Agarwal`, `R Agarwal`, `Agarwal, Ritesh`, and `Agarwal, R.`; the final credit appears only when his name is actually entered. PHP supplies the formatted author text to the browser so the initial and filtered lists agree.
+
+Publication search also matches the native identification Title, while the displayed paper title remains the formatted Name. Search treats common dash variants and plain/Unicode chemical digits consistently. It does not expose drafts, password-protected entries, or blank public Names; no Pod field or saved entry is rewritten.
 
 For formulas in the Name, News content, or Media caption fields, enter explicit markup such as `In<sub>2</sub>Se<sub>3</sub>`. Those exported fields allow `sub sup`; the theme permits these tags without attributes. It also retains Unicode. There is no automatic chemistry parser. Rich formatting pasted from Word belongs in native rich-text page blocks; plain Pods inputs are not Word editors.
 

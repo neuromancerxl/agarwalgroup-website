@@ -42,11 +42,17 @@ ag_check( in_array( 'phase-change', $by_id[ $formula ]['topics'], true ), 'Pods 
 ag_check( 4 === count( $by_id[ $formula ]['authors'] ), 'Semicolon parsing ignores the trailing empty author.' );
 $row = agarwal_paper_markup( $by_id[ $formula ] );
 ag_check( strpos( $row, 'In<sub>2</sub>Se<sub>3</sub>' ) !== false && strpos( $row, 'Never display' ) === false, 'Public title uses formatted Name, never the internal Title.' );
-ag_check( strpos( $row, 'et al.' ) === false && strpos( $row, '· R. Agarwal' ) !== false, 'Exactly three other authors omit et al. and keep Ritesh last.' );
+ag_check( strpos( $row, 'O. Alpha et al. · R. Agarwal' ) !== false && strpos( $row, 'T. Beta' ) === false, 'Three other authors show only the first, et al., and Ritesh last.' );
 ag_check( strpos( agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'Two Beta', 'Three Gamma', 'Four Delta', 'Ritesh Agarwal' ) ) ), 'et al. · R. Agarwal' ) !== false, 'More than three other authors add et al. and Ritesh last.' );
 ag_check( false === strpos( agarwal_paper_authors( array( 'authors' => array( 'One Alpha' ) ) ), 'Agarwal' ), 'Absent authors are never invented.' );
 ag_check( 'Collective authors' === agarwal_paper_authors( array( 'authors' => array(), 'authorNote' => 'Collective authors' ) ), 'Collective author fallback remains supported.' );
 ag_check( strpos( agarwal_paper_authors( array( 'authors' => array( 'One Alpha' ), 'authorsIncomplete' => true ) ), 'et al.' ) !== false, 'Legacy incomplete-author formatting remains supported.' );
+foreach ( array( 'Ritesh Agarwal', 'R. Agarwal', 'R Agarwal', 'Agarwal, Ritesh', 'Agarwal, R.' ) as $alias ) {
+	ag_check( 'O. Alpha et al. · R. Agarwal' === agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'Two Beta', $alias, 'Three Gamma' ) ) ), 'First-author-only formatting recognizes entered group-author variant: ' . $alias );
+}
+ag_check( 'O. Alpha, T. Beta · R. Agarwal' === agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'R. Agarwal', 'Two Beta' ) ) ), 'Two other authors retain both names before Ritesh.' );
+ag_check( 'O. Alpha et al.' === agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'Two Beta', 'Three Gamma' ) ) ), 'Three authors without Ritesh abbreviate without inventing his credit.' );
+ag_check( '· R. Agarwal' !== agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'Rohit Agarwal' ) ) ) && strpos( agarwal_paper_authors( array( 'authors' => array( 'One Alpha', 'Rohit Agarwal' ) ) ), '· R. Agarwal' ) === false, 'A different full first name is not identified as Ritesh.' );
 ag_check( $catalog['papers'][0]['id'] === (string) $formula, 'Dated papers precede year-only papers within the same year.' );
 ag_check( '' === agarwal_record_date( '2026-02-30' ) && '' === agarwal_record_date( '' ), 'Invalid and empty dates never become today.' );
 $draft = ag_add( 'publication', array( 'post_title' => 'Draft', 'post_status' => 'draft', 'ag_paper_name' => 'Do not leak me' ) );
@@ -63,6 +69,18 @@ $_GET = array( 'ag_topic' => 'phase-change', 'ag_year' => '2026' );
 $html = ag_html( agarwal_dynamic_block( 'publications' ) );
 ag_check( strpos( $html, 'In<sub>2</sub>Se<sub>3</sub>' ) !== false, 'Server-rendered topic/year filters read Pods data.' );
 $_GET = array();
+
+$chemical = ag_add( 'publication', array( 'post_title' => 'Ge–Sb–Te NWs', 'post_status' => 'publish', 'ag_paper_name' => 'Reversible switching in Ge<sub>2</sub>Sb<sub>2</sub>Te<sub>5</sub>', 'ag_authors' => 'One Alpha; Two Beta; Three Gamma; R. Agarwal', 'ag_journal' => 'Chemical fixture', 'ag_publication_year' => 2025 ) );
+foreach ( array( 'Ge-Sb', 'Ge–Sb', 'Ge - Sb', 'Ge₂Sb₂Te₅', 'Ge2Sb2Te5' ) as $query ) {
+	$_GET = array( 'ag_search' => $query );
+	$html = ag_html( agarwal_dynamic_block( 'publications' ) );
+	ag_check( substr_count( $html, 'class="paper-row"' ) >= 1 && strpos( $html, 'data-paper-id="' . $chemical . '"' ) !== false, 'Server search finds chemical fixture using: ' . $query );
+}
+$_GET = array();
+$note = array( 'blockName' => 'core/paragraph', 'attrs' => array( 'className' => 'people-note' ), 'innerBlocks' => array(), 'innerHTML' => '<p class="people-note">Six portraits and biographies remain placeholders.</p>', 'innerContent' => array( '<p class="people-note">Six portraits and biographies remain placeholders.</p>' ) );
+ag_check( '' === render_block( $note ), 'Old visitor-facing placeholder explanation is suppressed while rendering.' );
+$note['innerHTML'] = '<p class="people-note">Meet our students.</p>'; $note['innerContent'] = array( $note['innerHTML'] );
+ag_check( strpos( render_block( $note ), 'Meet our students.' ) !== false, 'Ordinary People notes remain visible.' );
 
 require_once ABSPATH . 'wp-admin/includes/file.php'; require_once ABSPATH . 'wp-admin/includes/media.php'; require_once ABSPATH . 'wp-admin/includes/image.php';
 $attachments = array();

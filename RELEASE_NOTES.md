@@ -1,5 +1,39 @@
 # Release notes
 
+## 2.0.1 — Frontend fixes
+
+P01–P09 and the additional People-formatting corrections below are included in this release. The user accepted the existing-photo behavior described under P10. Git publication and Penn deployment are separate steps; this release record does not certify a production deployment. This patch renders existing saved content correctly without updating Pods definitions, records, uploaded files, or saved page content. The editing-layer review remains separate.
+
+### Implemented corrections
+
+- **P01 — Author display:** three or more authors other than Ritesh now show the first other author only, followed by `et al. · R. Agarwal` when his name is entered. Recognizes full-name and common initial/surname variants. One or two other authors retain their names. The server supplies the same formatted credit to the browser. Authorship is not invented when absent.
+- **P02 — News link feedback:** ordinary mouse-hover underlines cover both the saved core Query headlines and new Pods headlines on Home and News. The outline is a keyboard-focus indicator, separate from the hover treatment.
+- **P03 — Research link feedback:** removed the wrapper underline so only the hovered title is underlined once; journal/year metadata remains plain.
+- **P04 — Publication search:** includes the existing native identification Title as search-only text, normalizes common dash variants and Unicode chemical digits, and uses the same search index in PHP and the browser. The public title still uses Name. These correct confirmed search limitations; the user's actual Ge-Sb record/query has not been inspected, so its particular cause is not claimed as verified.
+- **P05 — PI contact spacing:** restored a 24 px gap above the email/profile/publications row with a scoped rule that survives the nested Group margin reset.
+- **P06 — Public editorial notes:** suppresses recognized saved People placeholder-explanation paragraphs at render time, retaining ordinary notes and image placeholders. The current starting layout already omits these explanations.
+- **P07 — People and Research borders:** horizontal section bars now own both full-width outer rules; individual links no longer create staggered lower rules. Labels remain in a horizontally scrollable row when space is limited.
+- **P08 — Section navigation:** stays sticky at intermediate widths and below, with appropriate logged-in toolbar offsets and anchor clearance. Current-section highlighting follows scrolling, including bringing an off-screen active tab into view. Wide-screen sidebars remain sticky.
+- **P09 — Nested phone menu:** WordPress copies the `main-nav` class onto the inner list. The previous broad selector initialized both it and the enclosing navigation, generating two disclosure controls. Initialization now targets the actual navigation element, ignores nested matches, and is idempotent; root menu styling no longer adds a second separator to the inner list. A scoped fallback hides native overlay controls when the theme disclosure is active.
+
+### Additional People formatting and photo decision
+
+- **P10 — Existing portraits accepted; no image reset.** The user clarified that previously uploaded Ritesh and Sai Dutt photos may remain, provided they are no longer bundled in the theme and remain selectable in WordPress. That is the current behavior: only the Penn Engineering logo is bundled; old uploads and page selections are preserved. No portrait removal, importer, or image-behavior change is needed. The older theme had bundled both photos and could import them with `_agarwal_starter_file` metadata; the exact live attachment IDs/URLs have not been inspected.
+- **P11 — Consistent People section divisions.** PI, PhDs, and Alumni headings now share the same full-width thin rule, 20 px padding below the heading, and 24 px gap before the content. The first PhD card row no longer adds a competing second rule; subsequent rows retain separators. Alumni's inherited thick core-table header rule is replaced by the same thin line color, for both saved and Pods-generated tables.
+- **P12 — PI biography spacing.** Added a scoped 24 px gap after the appointment/Distinguished Scholar text before the biography, matching the existing corrected gap before the contact links. Also suppresses the exact obsolete saved Alumni placeholder-explanation note, while retaining ordinary notes.
+
+### Verification and limits
+
+- Verified in disposable WordPress 7.2 / PHP 8.3.38 / Pods 3.3.9.5 with native MariaDB 11.4.14. No Penn database or uploaded file was changed.
+- Passed 110 integration, 13 preservation, 23 boundary/role, 6 missing-plugin, and 30 real HTTP checks. Preview/apply/restore retained exact original content and left all Pods/attachment records unchanged.
+- Passed 328 frontend patch assertions across 1280, 900, 760, 640, and 390 px, on saved and converted layouts, both logged in and logged out. A further 24 focused interaction/visual checks include overlapping cases plus exact sidebar widths, inner-list separator removal, and the visibility of the active horizontally scrolled tab.
+- Passed the existing 114 browser/editor regression checks, including actual four-second playback, reduced-motion pause, phone touch emulation, valid saved blocks, and captions below images. The slideshow timing test now explicitly uses a visible tab with the pointer outside the figure, since hidden-tab and hover pauses are intentional.
+- Used real pointer hover and keyboard-focus actions; inspected screenshots of Home, Research, People, News, author/search results, and open/closed bios. The local screenshot review page and images are outside the repository.
+- The additional People-formatting pass passed **57 rendered-browser checks** on saved and converted layouts at 1280, 900, 640, and 390 px, measuring all three heading divisions, appointment/biography/contact gaps, card-row separators, Alumni table rules, absent draft notes, and overflow. Inspected the PI/PhD/Alumni screenshots, including stacked narrow-screen PI content. Re-ran 13 preservation and 23 boundary checks successfully; the application log remained empty. Existing uploaded portraits are preserved as the user subsequently approved.
+- PHP/JavaScript syntax and diff whitespace checks passed. The disposable WordPress application debug log was empty at completion.
+- The previous checks did not cover the duplicated WordPress navigation class, actual saved News hover styles, or the requested first-author-only threshold. These now have targeted regression coverage.
+- The exact live Authors strings and Ge-Sb record/query have not been supplied; the patch covers the confirmed implementation limitations with representative stored records, rather than claiming a verified diagnosis of unseen live data. Actual Penn cache/plugin/saved-override behavior still requires checking after an approved deployment.
+
 ## 2.0.0 — 20 December 2026
 
 Prepared for review and deployment through the existing Penn WordPress workflow. This workspace update does not deploy to the Penn host or publish its content.
