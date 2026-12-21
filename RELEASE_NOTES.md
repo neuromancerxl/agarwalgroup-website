@@ -1,5 +1,18 @@
 # Release notes
 
+## 2.1.2 — Direct card selection in native page patterns
+
+Corrects the diagnosis of the remaining selection failure. The supplied Research content starts with a normal `core/group` carrying `metadata.patternName: "agarwal/research"`, not a `core/block` shared reference. WordPress automatically gives such unsynced patterns restricted content-only editing. This disables custom card blocks and produces the whole-layout highlight and Edit pattern toolbar, even when the theme's page preparation succeeded. Version 2.1.1 did not address that separate mechanism.
+
+- Use WordPress's `disableContentOnlyForUnsyncedPatterns` setting in Page editors so paper, Media Card, and Person controls can be selected directly. The pattern metadata and saved content are retained; no metadata-stripping migration or database rewrite is introduced.
+- Keep explicit `templateLock` restrictions, normal role/capability checks, and the Post, shared-pattern, and Site editors unchanged. Existing shared-reference preparation remains available where a real `core/block` reference is used.
+- Reproduced the disabled-card state with the supplied native metadata before applying the correction. The focused browser test then selected and replaced Research paper/image records and a PhD record through their actual controls, saved normally, and reopened both pages with the selections and pattern metadata retained. Pods and attachment records remained unchanged. No uncaught browser exceptions occurred.
+- Regression coverage now includes native unsynced-pattern metadata, in addition to the earlier plain-block and synced-reference fixtures. The Page-editor setting is checked against other editor contexts and explicit locks. The Home alignment preview remains deferred and is not included in this patch.
+
+Verification: reproduced the disabled-card state on the previous settings, then passed 20 focused browser checks with the supplied metadata, actual picker replacement, Save/reload, retained pattern metadata, explicit-lock enforcement, and an unchanged Pods/attachment snapshot. The Page-only settings check, 24 HTTP checks, 26 role/boundary checks, and PHP/JavaScript syntax checks also passed on the disposable local WordPress site. These results do not certify a Penn deployment.
+
+After deploying 2.1.2, reopen the Research/People **Edit Page** screens to receive the new editor settings. Choose cards directly and save selections normally. On 2.1.1, Edit pattern can temporarily enter the restricted section for editing; it is not evidence that the layout is a globally shared synced pattern.
+
 ## 2.1.1 — Select Research and People cards inside Edit Page
 
 The Research/People starting layout could be stored as a synced pattern (`core/block`). Version 2.1.0 prepared ordinary page blocks but did not inspect those references. WordPress therefore selected the whole pattern and offered Edit pattern instead of exposing the cards' controls. This is separate from the theme deployment or publication status.

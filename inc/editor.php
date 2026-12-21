@@ -190,6 +190,15 @@ add_action( 'rest_api_init', function () {
 	) );
 } );
 
+/** Page-local patterns should expose their cards without entering pattern edit mode. */
+function agarwal_page_editor_settings( $settings, $context ) {
+	if ( isset( $context->post ) && 'page' === $context->post->post_type ) {
+		$settings['disableContentOnlyForUnsyncedPatterns'] = true;
+	}
+	return $settings;
+}
+add_filter( 'block_editor_settings_all', 'agarwal_page_editor_settings', 10, 2 );
+
 add_action( 'enqueue_block_editor_assets', function () {
 	$screen = get_current_screen();
 	if ( ! $screen || 'page' !== $screen->post_type ) { return; }
