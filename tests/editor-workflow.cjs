@@ -26,6 +26,17 @@ function check(ok,label){if(!ok)throw new Error(label);checks++;console.log('PAS
  async function edit(slug){await go(origin+'/wp-admin/post.php?post='+fixture.pages[slug].id+'&action=edit');await waitFor(`!!window.wp?.data?.select('core/block-editor')?.getBlocks()?.length`,'editor ready');await evaluate(`wp.data.dispatch('core/preferences').set('core/edit-post','welcomeGuide',false);document.querySelector('.components-guide__close-button')?.click();`);await waitFor(`(${allBlocks}).some(b=>b.name==='agarwal/${slug==='people'?'person':slug==='home'?'slideshow':'media'}')`,'existing layout prepared in '+slug);await delay(300);}
  async function block(name,index=0){return evaluate(`(${allBlocks}).filter(b=>b.name===${JSON.stringify(name)})[${index}]`);}
  async function selectBlock(clientId){await evaluate(`wp.data.dispatch('core/block-editor').selectBlock(${JSON.stringify(clientId)})`);await waitFor(`!!${doc}.querySelector('[data-block="${clientId}"] .agarwal-block-controls')`,'inline controls');}
+ async function clickPreview(clientId,selector){
+  const target=`${doc}.querySelector('[data-block="${clientId}"] ${selector}')`;
+  await waitFor(`!!${target}`,'card preview is visible');
+  await evaluate(`${target}.scrollIntoView({block:'center',behavior:'instant'})`);await delay(200);
+  const point=await evaluate(`(()=>{const r=${target}.getBoundingClientRect(),f=document.querySelector('iframe[name="editor-canvas"]')?.getBoundingClientRect();return{x:r.left+r.width/2+(f?.left||0),y:r.top+Math.min(r.height/2,12)+(f?.top||0)};})()`);
+  await call('Input.dispatchMouseEvent',{type:'mouseMoved',...point});
+  await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});
+  await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});
+  await waitFor(`wp.data.select('core/block-editor').getSelectedBlockClientId()===${JSON.stringify(clientId)}`,'click selects the individual card, not its entire layout');
+  await waitFor(`!!${doc}.querySelector('[data-block="${clientId}"] .agarwal-block-controls')`,'controls appear after an actual mouse click');
+ }
  async function choose(clientId,label,record){
   console.log('Selecting '+label+': '+record.label);
   await selectBlock(clientId);
@@ -41,6 +52,24 @@ function check(ok,label){if(!ok)throw new Error(label);checks++;console.log('PAS
  try{
   await call('Page.enable');await call('Page.bringToFront');await call('Runtime.enable');await call('Network.enable');await call('Network.setCookies',{cookies});
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:1100,deviceScaleFactor:1,mobile:false});
+  if(process.env.AGARWAL_EDITOR_SELECTION_REVIEW){
+   for(const width of [1440,900]){
+    await call('Emulation.setDeviceMetricsOverride',{width,height:1100,deviceScaleFactor:1,mobile:false});
+    for(const slug of ['research','people']){
+     await edit(slug);const b=await block(slug==='research'?'agarwal/media':'agarwal/person');
+     await clickPreview(b.clientId,slug==='research'?'.research-figure':'.member-heading h3');
+     await waitFor(`!${doc}.querySelector('.components-spinner')`,'fully loaded editor previews',90000);
+     await evaluate(`${doc}.querySelector('[data-block="${b.clientId}"] .agarwal-block-controls').scrollIntoView({block:'center',behavior:'instant'});${doc}.activeElement?.blur()`);
+     await shot('synced-'+slug+'-controls-'+width);
+     if(slug==='research'){
+      const papers=await block('agarwal/paper-list');await clickPreview(papers.clientId,'.paper-link');
+      await evaluate(`${doc}.querySelector('[data-block="${papers.clientId}"] .agarwal-block-controls').scrollIntoView({block:'center',behavior:'instant'});${doc}.activeElement?.blur()`);
+      await shot('synced-research-papers-'+width);
+     }
+    }
+   }
+   console.log('Synced-pattern selection screenshots complete.');return;
+  }
   if(process.env.AGARWAL_EDITOR_VISUAL_ONLY){
    for(const width of [1440,900,640]){
     await call('Emulation.setDeviceMetricsOverride',{width,height:1100,deviceScaleFactor:1,mobile:false});
@@ -116,7 +145,10 @@ function check(ok,label){if(!ok)throw new Error(label);checks++;console.log('PAS
   check((await block('agarwal/news')).attributes.newsIds.length===newsIds.length,'All selected news stories survive Save and reload.');
   check(await evaluate(`(${allBlocks}).every(b=>b.isValid!==false)`),'The saved connected Home layout contains no invalid blocks.');
   await edit('people');
+  check(await evaluate(`!(${allBlocks}).some(b=>b.name==='core/block')`),'People opens with individual blocks instead of a whole synced-pattern selection.');
   let person=await block('agarwal/person',0);
+  await clickPreview(person.clientId,'.member-heading h3');
+  check(true,'Clicking a PhD name reveals that card\'s selector and photo controls.');
   check(!!person.attributes.personId,'An unambiguous existing PhD is already connected once; no name-to-name form.');
   await selectBlock(person.clientId);await waitFor(`!!${doc}.querySelector('[data-block="${person.clientId}"] .member-bio-details')`,'bio preview');
   await evaluate(`${doc}.querySelector('[data-block="${person.clientId}"] .member-bio-details summary').click()`);
@@ -143,9 +175,18 @@ function check(ok,label){if(!ok)throw new Error(label);checks++;console.log('PAS
   check(await evaluate(`(${allBlocks}).every(b=>b.isValid!==false)`),'The saved People layout contains no invalid blocks.');
   check((await block('agarwal/person',1)).attributes.photoId===image.id,'The chosen photo ID survives the normal page save and reload.');
   await edit('research');
+  check(await evaluate(`!(${allBlocks}).some(b=>b.name==='core/block')`),'Research opens with individual blocks instead of an Edit pattern wrapper.');
+  const researchList=await block('agarwal/paper-list');
+  await clickPreview(researchList.clientId,'.paper-link');
+  check(true,'Clicking a Research paper opens the same selection controls as Home.');
+  const replacement=fixture.choices.publication.find(r=>!researchList.attributes.paperIds.includes(Number(r.value)));
+  await choose(researchList.clientId,'Publication 1',replacement);
+  check((await block('agarwal/paper-list')).attributes.paperIds[0]===Number(replacement.value),'The Research paper choice can be replaced directly on the page.');
   const researchMedia=['quantum.webp','structured-light.webp','phase.webp'].map(file=>fixture.choices.media_card.find(c=>c.label==='Identifier research'+file));
-  for(let i=0;i<3;i++){const b=await block('agarwal/media',i);await choose(b.clientId,'Media Card',researchMedia[i]);}
-  await save();
+  for(let i=0;i<3;i++){const b=await block('agarwal/media',i);if(i===0){await clickPreview(b.clientId,'.research-figure');check(true,'Clicking the Research image exposes its Media Card picker.');}await choose(b.clientId,'Media Card',researchMedia[i]);}
+  await save();await edit('research');
+  check((await block('agarwal/paper-list')).attributes.paperIds[0]===Number(replacement.value)&&!await evaluate(`wp.data.select('core/editor').isEditedPostDirty()`),'Research selections survive Save/reload without reattaching or dirtying the layout.');
+  await selectBlock((await block('agarwal/paper-list')).clientId);await shot('synced-research-paper-controls');
   await go(fixture.pages.home.url);
   check(await evaluate(`document.querySelectorAll('.agarwal-slides > figure').length===4`),'Four saved slides render on the public page.');
   check(await evaluate(`document.querySelectorAll('.agarwal-slides figcaption').length===4&&[...document.querySelectorAll('.agarwal-slides figcaption')].every(c=>c.textContent.includes('Explanation. Paper.'))`),'The selected Pods captions render on every slide.');
@@ -169,6 +210,10 @@ function check(ok,label){if(!ok)throw new Error(label);checks++;console.log('PAS
   if(!process.env.AGARWAL_TEST_PHP||!process.env.AGARWAL_TEST_WP)throw new Error('Set the guarded PHP and WordPress paths for the preservation check.');
   const records=JSON.parse(execFileSync(process.env.AGARWAL_TEST_PHP,[path.join(__dirname,'http-state.php'),'records'],{encoding:'utf8',env:process.env}));
   check(records.hash===fixture.snapshot,'Actual editor selection, photo changes, removal, and page saves preserve every Pods and attachment record.');
+  for(const [slug,pattern] of Object.entries(fixture.patterns||{})){
+   const saved=JSON.parse(execFileSync(process.env.AGARWAL_TEST_PHP,[path.join(__dirname,'http-state.php'),'source',String(pattern.id)],{encoding:'utf8',env:process.env}));
+   check(saved.content===pattern.content,'Saving '+slug+' leaves its original shared pattern unchanged.');
+  }
   console.log(`Completed ${checks} complete editor workflow checks.`);
  }catch(error){await shot('editor-workflow-failure').catch(()=>{});console.error('Browser exceptions:',errors);throw error;}
  finally{ws.close();await fetch('http://127.0.0.1:9225/json/close/'+target.id);}

@@ -1,5 +1,19 @@
 # Release notes
 
+## 2.1.1 — Select Research and People cards inside Edit Page
+
+The Research/People starting layout could be stored as a synced pattern (`core/block`). Version 2.1.0 prepared ordinary page blocks but did not inspect those references. WordPress therefore selected the whole pattern and offered Edit pattern instead of exposing the cards' controls. This is separate from the theme deployment or publication status.
+
+- Prepare recognized Research/People patterns as individual blocks within the current page editor, using the same selectors as Home. This also handles a shared layout whose inner cards are already dynamic; no extra Pods fields or separate editing screen are introduced.
+- Keep the original shared pattern unchanged. The copy is an ordinary unsaved page edit, with normal Undo/Redo, Preview, Save, and Revisions. Other pages using the original pattern retain their existing content.
+- Correct the Research image's editor hit area: float the selectable Media Card block rather than floating its disabled preview outside that block. Clicking the image now targets its own controls instead of the surrounding description. This change is limited to editor layout; public figure framing is unchanged.
+- Limit the behavior to recognized Research/People content layouts. Unrelated shared patterns stay synced. Missing, unpublished, protected, cyclic, or overridden patterns are preserved rather than expanded or having their contents discarded. The working Home editing controls are unchanged.
+- Extend the real WordPress editor rehearsal to start Research and People inside synced patterns and use actual mouse clicks on paper/image/person previews. Verify record replacement, photo controls, Save/reload, public rendering, and unchanged shared-pattern source as well as unchanged Pods/attachment records.
+
+Verified locally: 35 editor preparation checks, 17 synced-pattern safety checks, 46 complete browser/editor workflow checks, 24 HTTP checks, and 26 role/boundary checks passed. Actual clicks selected the individual Research paper list, Research image, and PhD card. Research selections survived Save/reload; original shared patterns and all Pods/attachment records were preserved. Inspected the resulting editor controls at 1440 and 900 px. These checks used a disposable WordPress site with synthetic content, not Penn's database.
+
+Deployment and saving remain separate: after this patch is deployed, reopen **Edit Page**, choose/review the cards, then use normal Save. Penn deployment is not performed by the local regression tests.
+
 ## 2.1.0 — Edit content directly in Edit Page
 
 Replaces the separate content-update screen with controls in the normal WordPress page editor. This release corrects the editing workflow; it does not import records, recreate Pods fields, or change uploaded files.

@@ -23,8 +23,8 @@
   function select(label, value, options, onChange) {
     return h(ui.ComboboxControl, { label: label, value: String(value || ""), options: options || [], onChange: function (id) { onChange(id || ""); } });
   }
-  function frame(props, title, controls, content, error) {
-    return h("div", editor.useBlockProps(),
+  function frame(props, title, controls, content, error, className) {
+    return h("div", editor.useBlockProps(className ? { className: className } : {}),
       h(editor.InspectorControls, null, h(ui.PanelBody, { title: title }, controls)),
       error && h(ui.Notice, { status: "error", isDismissible: false }, "Record choices could not load. Use Refresh records to try again."), content,
       props.isSelected && h("div", { className:"agarwal-block-controls" }, h("strong",null,title), controls,
@@ -75,7 +75,7 @@
       h(ui.Button,{variant:"secondary",onClick:function(){props.setAttributes({mediaId:"",legacyContent:""});}},"Remove image"),
       !placement&&h(ui.SelectControl, { label: "Placement", value: props.attributes.placement, options: [{ value: "home", label: "Home slide" }, { value: "research", label: "Research figure" }], onChange: function (value) { props.setAttributes({ placement: value }); } }),
       h(ui.SelectControl, { label: "Framing / Home heading emphasis", value: props.attributes.topic, options: [{ value: "", label: "Default" }, { value: "quantum", label: "Quantum materials" }, { value: "photonics", label: "Photonics" }, { value: "phase", label: "Phase change" }], onChange: function (value) { props.setAttributes({ topic: value }); } }));
-    return frame(props, "Media Card", controls, props.attributes.mediaId || props.attributes.legacyContent ? preview(props, "media") : h(ui.Placeholder, { label: "Choose a Media Card" }, !props.isSelected && picker), error);
+    return frame(props, "Media Card", controls, props.attributes.mediaId || props.attributes.legacyContent ? preview(props, "media") : h(ui.Placeholder, { label: "Choose a Media Card" }, !props.isSelected && picker), error, (placement || props.attributes.placement) === "research" ? "agarwal-editor-research-media" : "");
   });
   register("slideshow", function () {
     return h("div", editor.useBlockProps({ className: "agarwal-editor-slides" }),

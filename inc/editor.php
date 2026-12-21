@@ -25,11 +25,50 @@ function agarwal_editor_media( $image, $placement, $topic ) {
 	return agarwal_dynamic_block( 'media', array( 'mediaId' => agarwal_editor_media_match( $image ), 'placement' => $placement, 'topic' => $topic, 'legacyContent' => serialize_block( $image ) ) );
 }
 
+/** Read a theme content layout for a page-local copy; never update its shared pattern. */
+function agarwal_editor_pattern_layout( $attributes, $ancestors = array() ) {
+	if ( ! empty( $attributes['content'] ) || ! empty( $attributes['overrides'] ) ) { return null; }
+	$id = absint( $attributes['ref'] ?? 0 );
+	$post = $id ? get_post( $id ) : null;
+	if ( ! $post || 'wp_block' !== $post->post_type || 'publish' !== $post->post_status || $post->post_password || ! current_user_can( 'read_post', $id ) || isset( $ancestors[ $id ] ) || count( $ancestors ) >= 20 ) { return null; }
+	$ancestors[ $id ] = true;
+	$blocks = parse_blocks( $post->post_content );
+	$inspect = function ( $items, $seen ) use ( &$inspect ) {
+		$layout = false;
+		foreach ( $items as $item ) {
+			$classes = preg_split( '/\s+/', $item['attrs']['className'] ?? '' );
+			if ( array_intersect( array( 'research-layout', 'people-layout' ), $classes ) ) { $layout = true; }
+			$nested = $inspect( $item['innerBlocks'], $seen );
+			if ( null === $nested ) { return null; }
+			$layout = $layout || $nested;
+			if ( 'core/block' !== $item['blockName'] || ! empty( $item['attrs']['content'] ) || ! empty( $item['attrs']['overrides'] ) ) { continue; }
+			$ref = absint( $item['attrs']['ref'] ?? 0 );
+			if ( isset( $seen[ $ref ] ) || count( $seen ) >= 20 ) { return null; }
+			$pattern = $ref ? get_post( $ref ) : null;
+			if ( ! $pattern || 'wp_block' !== $pattern->post_type || 'publish' !== $pattern->post_status || $pattern->post_password || ! current_user_can( 'read_post', $ref ) ) { continue; }
+			$stack = $seen; $stack[ $ref ] = true;
+			$nested = $inspect( parse_blocks( $pattern->post_content ), $stack );
+			if ( null === $nested ) { return null; }
+			$layout = $layout || $nested;
+		}
+		return $layout;
+	};
+	return true === $inspect( $blocks, $ancestors ) ? $blocks : null;
+}
+
 function agarwal_editor_prepare_content( $content ) {
 	$changes = 0;
 	$walk = function ( $items, $context = array() ) use ( &$walk, &$changes ) {
 		$result = array();
 		foreach ( $items as $block ) {
+			if ( 'core/block' === $block['blockName'] ) {
+				$copy = agarwal_editor_pattern_layout( $block['attrs'], $context['patternRefs'] ?? array() );
+				if ( null !== $copy ) {
+					$local = $context; $local['patternRefs'][ absint( $block['attrs']['ref'] ) ] = true;
+					foreach ( $walk( $copy, $local ) as $child ) { $result[] = $child; }
+					++$changes; continue;
+				}
+			}
 			$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '' );
 			$local = $context;
 			if ( 'core/paragraph' === $block['blockName'] && in_array( 'people-note', $classes, true ) && preg_match( '/\b(?:portraits?|biographies|photos?)\b.*\bplaceholders?\b|^\s*Placeholder entries pending the approved alumni list\.?\s*$/i', wp_strip_all_tags( $block['innerHTML'] ) ) ) { ++$changes; continue; }

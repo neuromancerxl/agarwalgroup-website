@@ -38,6 +38,12 @@ body { font-family: "Manrope", Arial, sans-serif; }
 .agarwal-editor-slides .wp-block-agarwal-media { min-width: 0; }
 .agarwal-editor-slides .slide { width: 100%; margin: 0; }
 .agarwal-editor-slides .slide img { height: auto; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+/* Float the selectable editor block, not an inert preview outside its hit area. */
+.agarwal-editor-research-media { float: right; width: 44%; margin: 0 0 20px 28px; }
+.agarwal-editor-research-media .research-figure { float: none; width: 100%; margin: 0; }
+@media (max-width: 760px) {
+ .agarwal-editor-research-media { float: none; width: 100%; margin: 0 0 24px; }
+}
 .agarwal-record-control { padding: 12px 0; border-bottom: 1px solid #d7deea; }
 .agarwal-record-control button { margin: 0 6px 8px 0; }
 .agarwal-block-controls { margin: 12px 0 18px; padding: 16px; border: 1px solid #c9d1de; background: white; color: #011f5b; font: 400 13px/1.5 "Manrope", Arial, sans-serif; }

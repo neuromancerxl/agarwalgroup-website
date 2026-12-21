@@ -18,7 +18,7 @@ for ( $i = 1; $i <= 12; ++$i ) {
 	}
 }
 $before = workflow_snapshot();
-$sources = array(); $urls = array();
+$sources = array(); $urls = array(); $patterns = array();
 foreach ( array( 'home', 'people', 'research' ) as $slug ) {
 	$source = get_page_by_path( 'patch-legacy-' . $slug );
 	if ( ! $source ) { throw new RuntimeException( 'Run patch-fixtures.php first.' ); }
@@ -35,6 +35,12 @@ foreach ( array( 'home', 'people', 'research' ) as $slug ) {
 		};
 		$content = serialize_blocks( $strip_classes( parse_blocks( $content ) ) );
 	}
+	if ( in_array( $slug, array( 'people', 'research' ), true ) ) {
+		$existing_pattern = get_page_by_path( 'workflow-pattern-' . $slug, OBJECT, 'wp_block' );
+		$pattern_id = wp_insert_post( array( 'ID' => $existing_pattern ? $existing_pattern->ID : 0, 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_name' => 'workflow-pattern-' . $slug, 'post_title' => ucfirst( $slug ) . ' starting layout', 'post_content' => wp_slash( $content ) ) );
+		$patterns[ $slug ] = array( 'id' => $pattern_id, 'content' => $content );
+		$content = serialize_block( array( 'blockName' => 'core/block', 'attrs' => array( 'ref' => $pattern_id ), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) );
+	}
 	$existing = get_page_by_path( 'workflow-' . $slug );
 	$id = wp_insert_post( array( 'ID' => $existing ? $existing->ID : 0, 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'workflow-' . $slug, 'post_title' => 'Workflow ' . ucfirst( $slug ), 'post_content' => wp_slash( $content ) ) );
 	$sources[ $slug ] = $content; $urls[ $slug ] = array( 'id' => $id, 'url' => get_permalink( $id ) );
@@ -43,6 +49,10 @@ foreach ( array( 'home', 'people', 'research' ) as $slug ) {
 	workflow_check( ! agarwal_editor_prepare_content( $prepared['content'] )['changed'], $slug . ' preparation is idempotent.' );
 	workflow_check( get_post( $id )->post_content === $content, $slug . ' is not saved or published by preparation.' );
 	workflow_check( serialize_blocks( parse_blocks( $prepared['content'] ) ) === $prepared['content'], $slug . ' prepared block serialization round-trips.' );
+	if ( isset( $patterns[ $slug ] ) ) {
+		workflow_check( false === strpos( $prepared['content'], 'wp:block ' ), $slug . ' synced pattern becomes individually editable page blocks.' );
+		workflow_check( get_post( $patterns[ $slug ]['id'] )->post_content === $patterns[ $slug ]['content'], $slug . ' shared pattern is not rewritten by preparation.' );
+	}
 	if ( 'home' === $slug ) {
 		$find_media = function ( $items ) use ( &$find_media ) { $found = array(); foreach ( $items as $b ) { if ( 'agarwal/media' === $b['blockName'] ) { $found[] = $b; } $found = array_merge( $found, $find_media( $b['innerBlocks'] ) ); } return $found; };
 		$media_slots = $find_media( parse_blocks( $prepared['content'] ) );
@@ -75,5 +85,5 @@ $request = new WP_REST_Request( 'POST', '/agarwal/v1/editor-layout' ); $request-
 workflow_check( 400 === rest_do_request( $request )->get_status(), 'Malformed editor content is rejected.' );
 workflow_check( $before === workflow_snapshot(), 'Preparation and rendering preserve every Pods/attachment record.' );
 $choices = agarwal_editor_choices()->get_data();
-file_put_contents( $root . '/workflow-pages.json', wp_json_encode( array( 'pages' => $urls, 'choices' => $choices, 'snapshot' => $before ) ) );
+file_put_contents( $root . '/workflow-pages.json', wp_json_encode( array( 'pages' => $urls, 'choices' => $choices, 'snapshot' => $before, 'patterns' => $patterns ) ) );
 echo "Completed $checks editor workflow server checks.\n";
